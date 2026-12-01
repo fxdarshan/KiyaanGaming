@@ -160,3 +160,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .symbols figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .symbols img { height: 110px; width: auto; max-width: 100%; object-fit: contain; }
 .symbols figcaption { font-size: 13px; color: var(--muted); text-align: center; }
+
+/* Home banner with the game title drawn into the artwork: only the button sits on top */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hero-banner.art-title { min-height: 0; aspect-ratio: 1680 / 720; padding: 0; display: block; }
+.hero-banner.art-title::after { display: none; }
+.hero-banner.art-title > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-banner.art-title .btn { position: absolute; left: 4.8%; top: 76%; margin: 0; }
+@media (max-width: 640px) {
+  .hero-banner.art-title { aspect-ratio: auto; padding: 0 0 20px; background: var(--surface); }
+  .hero-banner.art-title > img { position: static; height: auto; aspect-ratio: 1680 / 720; margin: 0 0 16px; }
+  .hero-banner.art-title .btn { position: static; margin-inline: 20px; }
+}
