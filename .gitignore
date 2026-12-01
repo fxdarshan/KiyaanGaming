@@ -6,10 +6,10 @@ dist/
 .env.*
 
 # Full-size source art (exported at web size before use)
-games/
+/games/
 
 # Local only: words that must never appear on the site
 .private-terms.txt
 
 # Local backups of the old site and DNS
-backup/
+/backup/
