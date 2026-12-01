@@ -8,20 +8,41 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / 'preview'
 EMAIL = 'info@kiyaangaming.com'
 
-# Titles and artwork are placeholders until the real games are added.
+# The first game in the list is featured on the home page banner.
+# Image paths are relative to preview/media/. Games marked 'placeholder' are stand-ins.
+NYC = 'new-year-crackers/'
 GAMES = [
-    {'slug': 'moonlit-peaks', 'title': 'Moonlit Peaks', 'thumb': 'thumb-1-moonlit-peaks.jpg',
-     'status': 'Playable demo', 'demo': True},
+    {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
+     'thumb': NYC + 'thumb.webp', 'banner': NYC + 'banner.webp',
+     'status': 'In development', 'demo': False, 'placeholder': False,
+     'tagline': 'Golden pigs, lucky lanterns and firecrackers in a Chinese New Year slot '
+                'where winning symbols upgrade in chain reactions.',
+     'facts': [('Type', 'Video slot'), ('Theme', 'Chinese New Year'),
+               ('Layout', '5 reels, 3 rows, 20 lines'),
+               ('Features', 'Symbol upgrade chains, three Lantern features, free spins'),
+               ('Availability', 'Licensing or acquisition')],
+     'screens': [(NYC + 'screen-base.webp', 'New Year Crackers base game'),
+                 (NYC + 'screen-free-spins.webp', 'New Year Crackers free spins')],
+     'symbols': [(NYC + 'symbol-pig.webp', 'Golden pig'), (NYC + 'symbol-lion.webp', 'Lion dance mask'),
+                 (NYC + 'symbol-drum.webp', 'Drum'), (NYC + 'symbol-lantern.webp', 'Lantern'),
+                 (NYC + 'symbol-ingot.webp', 'Gold ingot'), (NYC + 'symbol-coins.webp', 'Lucky coins'),
+                 (NYC + 'symbol-scatter.webp', 'Firecracker scatter')]},
     {'slug': 'desert-dusk', 'title': 'Desert Dusk', 'thumb': 'thumb-2-desert-dusk.jpg',
-     'status': 'Concept', 'demo': False},
+     'status': 'Concept', 'demo': False, 'placeholder': True},
     {'slug': 'deep-sea', 'title': 'Deep Sea', 'thumb': 'thumb-3-deep-sea.jpg',
-     'status': 'Concept', 'demo': False},
+     'status': 'Concept', 'demo': False, 'placeholder': True},
     {'slug': 'night-forest', 'title': 'Night Forest', 'thumb': 'thumb-4-night-forest.jpg',
-     'status': 'Concept', 'demo': False},
+     'status': 'Concept', 'demo': False, 'placeholder': True},
     {'slug': 'ember-peak', 'title': 'Ember Peak', 'thumb': 'thumb-5-ember-peak.jpg',
-     'status': 'Coming soon', 'demo': False},
+     'status': 'Coming soon', 'demo': False, 'placeholder': True},
 ]
 TAGLINE = '[One line on the theme and the main feature of this game.]'
+DEFAULT_FACTS = [('Type', 'Video slot'), ('Layout', '[Reels and rows]'),
+                 ('Main feature', '[Feature name]'), ('Availability', 'Licensing or acquisition')]
+
+
+def art_alt(game):
+    return f"Placeholder artwork for {game['title']}" if game['placeholder'] else f"{game['title']} key art"
 
 PLAY = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">'
         '<path d="M2 1.2v11.6L12.4 7z"/></svg>')
@@ -85,7 +106,7 @@ def layout(title, body, root='', active='', script=False):
 def card(game, root='', featured=False):
     cls = 'game-card featured' if featured else 'game-card'
     return f"""<a class="{cls}" href="{root}games/{game['slug']}.html">
-<img src="{root}media/{game['thumb']}" alt="Placeholder artwork for {game['title']}" loading="lazy">
+<img src="{root}media/{game['thumb']}" alt="{art_alt(game)}" loading="lazy">
 <span class="meta"><span class="name">{game['title']}</span><span class="status">{game['status']}</span></span>
 </a>"""
 
@@ -105,13 +126,17 @@ def cta(root=''):
 def home():
     top = GAMES[0]
     cards = '\n'.join(card(g, featured=(g is top)) for g in GAMES)
+    if top['demo']:
+        action = f'<a class="btn" href="games/{top["slug"]}.html#demo">{PLAY}Play demo</a>'
+    else:
+        action = f'<a class="btn" href="games/{top["slug"]}.html">View game</a>'
     return layout('Home', f"""<section class="hero wrap">
 <div class="hero-banner">
-<img src="media/hero-moonlit-peaks.jpg" alt="Placeholder artwork for {top['title']}">
+<img src="media/{top['banner']}" alt="{top['title']} game screen">
 <p class="eyebrow">Featured game</p>
 <h1>{top['title']}</h1>
-<p class="lede">{TAGLINE}</p>
-<a class="btn" href="games/{top['slug']}.html#demo">{PLAY}Play demo</a>
+<p class="lede">{top.get('tagline', TAGLINE)}</p>
+{action}
 </div>
 </section>
 
@@ -139,7 +164,7 @@ def home():
 
 
 def games():
-    cards = '\n'.join(card(g, featured=g['demo']) for g in GAMES)
+    cards = '\n'.join(card(g, featured=(g is GAMES[0])) for g in GAMES)
     return layout('Games', f"""<section class="page-head wrap">
 <h1>Games</h1>
 <p class="lede">Original slot games designed and built by Kiyaan Gaming. Every game is available for licensing or acquisition.</p>
@@ -161,6 +186,24 @@ def game_page(game):
     demo_btn = f'<a class="btn" href="#demo">{PLAY}Play demo</a>' if game['demo'] else ''
     enquire_cls = 'arrow-link' if game['demo'] else 'btn'
     enquire_tail = f' {ARROW}' if game['demo'] else ''
+    facts = '\n'.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in game.get('facts', DEFAULT_FACTS))
+    note = '<p class="note">Placeholder title and artwork.</p>' if game['placeholder'] else ''
+    gallery = ''
+    if game.get('screens') or game.get('symbols'):
+        screens = '\n'.join(f'<img src="{root}media/{f}" alt="{a}" loading="lazy">' for f, a in game.get('screens', []))
+        symbols = '\n'.join(f'<figure><img src="{root}media/{f}" alt="" loading="lazy"><figcaption>{a}</figcaption></figure>'
+                            for f, a in game.get('symbols', []))
+        gallery = f"""
+<section class="wrap gallery-block">
+<div class="section-head"><h2>Game art</h2></div>
+<div class="screens">
+{screens}
+</div>
+<div class="symbols">
+{symbols}
+</div>
+</section>
+"""
     demo = f"""
 <section class="wrap" id="demo" style="padding-bottom: clamp(48px, 5vw, 72px)">
 <div class="section-head"><h2>Demo</h2></div>
@@ -173,26 +216,23 @@ def game_page(game):
     return layout(game['title'], f"""<div class="wrap">
 <p class="crumbs"><a href="{root}games.html">Games</a> / {game['title']}</p>
 <section class="game-detail">
-<div class="art"><img src="{root}media/{game['thumb']}" alt="Placeholder artwork for {game['title']}"></div>
+<div class="art"><img src="{root}media/{game['thumb']}" alt="{art_alt(game)}"></div>
 <div class="info">
 <span class="{tag_cls}">{game['status']}</span>
 <h1>{game['title']}</h1>
-<p class="lede">{TAGLINE}</p>
+<p class="lede">{game.get('tagline', TAGLINE)}</p>
 <dl class="facts">
-<dt>Type</dt><dd>Video slot</dd>
-<dt>Layout</dt><dd>[Reels and rows]</dd>
-<dt>Main feature</dt><dd>[Feature name]</dd>
-<dt>Availability</dt><dd>Licensing or acquisition</dd>
+{facts}
 </dl>
 <div class="actions">
 {demo_btn}
 <a class="{enquire_cls}" href="{root}contact.html?game={game['slug']}">Enquire about this game{enquire_tail}</a>
 </div>
-<p class="note">Placeholder title and artwork.</p>
+{note}
 </div>
 </section>
 </div>
-{demo}
+{gallery}{demo}
 <section class="band">
 <div class="section wrap">
 <div class="section-head">
