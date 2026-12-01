@@ -29,6 +29,15 @@ PALETTES = {
     'green':  dict(light='#C6F57A', base='#2E9A3E', dark='#0A3518', ink='#062612'),
     'orange': dict(light='#FFE08A', base='#E0621B', dark='#4E1606', ink='#3A0F03'),
     'indigo': dict(light='#9DB6FF', base='#3445B8', dark='#0C123C', ink='#080C2B'),
+    'pink':   dict(light='#FFD3EE', base='#E2409A', dark='#4A0A30', ink='#3A0624'),
+    'violet': dict(light='#BFA2FF', base='#5B2BC4', dark='#120830', ink='#0C0522'),
+}
+
+# Name lettering: (CSS family, weight, font file in art/fonts). Default is Shojumaru.
+FONTS_BY_KEY = {
+    'shojumaru': ('Shojumaru', 400, 'shojumaru-latin-400-normal.woff2'),
+    'fredoka': ('Fredoka', 700, 'fredoka-latin-700-normal.woff2'),
+    'cinzel': ('Cinzel', 700, 'cinzel-latin-700-normal.woff2'),
 }
 
 # art: (cut-out, width in px, top in px). extra: optional second layer drawn behind.
@@ -45,14 +54,18 @@ TILES = [
          art=('coins.webp', 430, 70)),
     dict(slug='lantern-festival', name=['LANTERN', 'FESTIVAL'], palette='indigo',
          art=('lantern-pot.webp', 440, 128), extra=('lanterns.webp', 150, -40)),
+    dict(slug='candy-carnival', name=['CANDY', 'CARNIVAL'], palette='pink', font='fredoka',
+         art=('candy-hero.webp', 520, 48)),
+    dict(slug='gem-vault', name=['GEM', 'VAULT'], palette='violet', font='cinzel',
+         art=('gems-hero.webp', 530, 120)),
 ]
 
 NAME_MAX_W = 540   # px available for the name
 NAME_MAX_SIZE = 92
 
 
-def fit_size(lines):
-    font_path = FONTS / 'shojumaru-latin-400-normal.woff2'
+def fit_size(lines, font_file):
+    font_path = FONTS / font_file
     for size in range(NAME_MAX_SIZE, 40, -2):
         font = ImageFont.truetype(str(font_path), size)
         if all(font.getbbox(line)[2] - font.getbbox(line)[0] + 2 * 0.12 * size <= NAME_MAX_W for line in lines):
@@ -67,7 +80,8 @@ def ring(radius, color, steps):
 
 def tile_html(t):
     p = PALETTES[t['palette']]
-    size = fit_size(t['name'])
+    family, weight, font_file = FONTS_BY_KEY[t.get('font', 'shojumaru')]
+    size = fit_size(t['name'], font_file)
     outline = size * 0.09
     shadow = ', '.join([ring(outline, p['ink'], 32), f'0 {outline + 5:.0f}px 0 {p["ink"]}',
                         '0 14px 24px rgba(0, 0, 0, 0.55)'])
@@ -81,7 +95,7 @@ def tile_html(t):
                  f'transform: scaleX(-1); filter: drop-shadow(0 0 24px rgba(255,140,60,0.6))">')
     lines = ''.join(f'<div>{line}</div>' for line in t['name'])
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face {{ font-family: Shojumaru; src: url('{(FONTS / 'shojumaru-latin-400-normal.woff2').as_uri()}') format('woff2'); }}
+@font-face {{ font-family: {family}; font-weight: {weight}; src: url('{(FONTS / font_file).as_uri()}') format('woff2'); }}
 @font-face {{ font-family: Inter; font-weight: 700; src: url('{(FONTS / 'inter-latin-700-normal.woff2').as_uri()}') format('woff2'); }}
 body {{ margin: 0; }}
 .tile {{ position: relative; width: {W}px; height: {H}px; overflow: hidden;
@@ -93,7 +107,7 @@ body {{ margin: 0; }}
   filter: drop-shadow(0 18px 26px rgba(0,0,0,0.45)); }}
 .fade {{ position: absolute; left: 0; right: 0; bottom: 0; height: 330px;
   background: linear-gradient(0deg, {p['dark']} 0%, {p['dark']}E6 28%, {p['dark']}00 100%); }}
-.name {{ position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-family: Shojumaru;
+.name {{ position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-family: {family}; font-weight: {weight};
   font-size: {size}px; line-height: 1.02; color: #FFF6DC; text-shadow: {shadow}; }}
 .studio {{ position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font-family: Inter;
   font-weight: 700; font-size: 20px; letter-spacing: 0.22em; color: rgba(255,255,255,0.82); }}
@@ -112,8 +126,9 @@ def main():
             html.write_text(tile_html(t), encoding='utf-8')
             page.goto(html.as_uri(), wait_until='networkidle')
             page.evaluate('document.fonts.ready')
-            if not page.evaluate("document.fonts.check('40px Shojumaru')"):
-                raise SystemExit('Shojumaru font did not load')
+            family, weight, _ = FONTS_BY_KEY[t.get('font', 'shojumaru')]
+            if not page.evaluate(f"document.fonts.check('{weight} 40px {family}')"):
+                raise SystemExit(f'{family} font did not load')
             if not page.evaluate("[...document.images].every(i => i.complete && i.naturalWidth > 0)"):
                 raise SystemExit(f"An image did not load for {t['slug']}")
             png = OUT / t['slug'] / 'tile.png'

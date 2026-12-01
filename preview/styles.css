@@ -77,7 +77,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* Game cards */
 .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px clamp(16px, 1.6vw, 20px); }
-.games-grid.five { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.games-grid.five { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 .game-card { text-decoration: none; display: flex; flex-direction: column; gap: 12px; }
 .game-card img { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .2s; }
 .game-card:hover img, .game-card.featured img { border-color: var(--accent); }
@@ -186,3 +186,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .footer-logo { align-self: flex-start; height: 104px; width: auto; margin-bottom: 8px; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
 @media (max-width: 640px) { .brand img { height: 60px; } }
 @media (prefers-reduced-motion: reduce) { .brand:hover img { transform: none; } }
+
+/* Lobby sizing for every game grid; compact symbol cards on phones */
+.games-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+@media (max-width: 640px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .symbols { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+  .symbols figure { padding: 10px 6px 8px; gap: 6px; }
+  .symbols img { height: 60px; }
+  .symbols figcaption { font-size: 12px; }
+}

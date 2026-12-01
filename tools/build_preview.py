@@ -30,6 +30,25 @@ GAMES = [
                  (NYC + 'symbol-drum.webp', 'Drum'), (NYC + 'symbol-lantern.webp', 'Lantern'),
                  (NYC + 'symbol-ingot.webp', 'Gold ingot'), (NYC + 'symbol-coins.webp', 'Lucky coins'),
                  (NYC + 'symbol-scatter.webp', 'Firecracker scatter')]},
+    # Concept mockups drawn by tools/make_mockups.py: a 5x5 candy grid and an 8x8 gems grid.
+    {'slug': 'candy-carnival', 'title': 'Candy Carnival', 'thumb': 'candy-carnival/tile.webp',
+     'status': 'Concept', 'demo': False, 'placeholder': True,
+     'tagline': 'A bright 5 × 5 candy grid where clusters pop and new candies cascade in.',
+     'facts': [('Type', 'Video slot'), ('Layout', '5 × 5 grid, cluster pays'),
+               ('Feature', 'Cascades'), ('Availability', 'Licensing or acquisition')],
+     'screens': [('candy-carnival/screen.webp', 'Candy Carnival game screen mockup')],
+     'symbols': [(f'candy-carnival/symbol-{n}.webp', l) for n, l in (
+         ('lollipop', 'Lollipop'), ('heart', 'Heart candy'), ('wrapped', 'Wrapped candy'), ('star', 'Star candy'),
+         ('gumdrop', 'Gumdrop'), ('bonbon', 'Bonbon'), ('bean', 'Jelly bean'))]},
+    {'slug': 'gem-vault', 'title': 'Gem Vault', 'thumb': 'gem-vault/tile.webp',
+     'status': 'Concept', 'demo': False, 'placeholder': True,
+     'tagline': 'An 8 × 8 grid of glittering gems where every cascade grows the multiplier.',
+     'facts': [('Type', 'Video slot'), ('Layout', '8 × 8 grid, cascading wins'),
+               ('Feature', 'Growing multiplier'), ('Availability', 'Licensing or acquisition')],
+     'screens': [('gem-vault/screen.webp', 'Gem Vault game screen mockup')],
+     'symbols': [(f'gem-vault/symbol-{n}.webp', l) for n, l in (
+         ('ruby', 'Ruby'), ('sapphire', 'Sapphire'), ('emerald', 'Emerald'), ('amethyst', 'Amethyst'),
+         ('topaz', 'Topaz'), ('aqua', 'Aquamarine'), ('diamond', 'Diamond'))]},
     # Made-up games that reuse New Year Crackers art, to show the lobby layout. Replace with real games.
     {'slug': 'lion-dance-fortune', 'title': 'Lion Dance Fortune', 'thumb': 'lion-dance-fortune/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
