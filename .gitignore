@@ -4,3 +4,12 @@ node_modules/
 dist/
 .env
 .env.*
+
+# Full-size source art (exported at web size before use)
+games/
+
+# Local only: words that must never appear on the site
+.private-terms.txt
+
+# Planning documents stay off GitHub while the repository is public
+docs/
