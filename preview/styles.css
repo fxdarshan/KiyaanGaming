@@ -172,3 +172,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hero-banner.art-title > img { position: static; height: auto; aspect-ratio: 1680 / 720; margin: 0 0 16px; }
   .hero-banner.art-title .btn { position: static; margin-inline: 20px; }
 }
+
+/* Lobby tiles: the game name is part of the artwork, so only the status sits below */
+.game-card img { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.game-card:hover img, .game-card:focus-visible img { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+.game-card .meta { gap: 0; }
+@media (prefers-reduced-motion: reduce) { .game-card:hover img { transform: none; } }

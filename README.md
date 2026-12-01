@@ -7,6 +7,8 @@ Work in progress: the new website for Kiyaan Gaming, a slot game studio.
 - `preview/` is the current draft of the site as plain web pages: Home, Games, a page per game, Studio, Contact and Privacy Policy. Game titles, artwork and some text are placeholders.
 - `tools/build_preview.py` writes the pages in `preview/`. Edit the game list at the top of that file, then run `python tools/build_preview.py` from this folder.
 - `preview/styles.css` holds all colours and fonts.
+- `tools/make_lobby_tiles.py` draws the lobby tiles (one character, the game name at the bottom) from the cut-outs in `art/cutouts/` and the fonts in `art/fonts/`. Add a game to its list and run it.
+- `tools/export_new_year_crackers.py` exports the New Year Crackers screens and symbols at web size.
 
 - `docs/`: problem statement, architecture, implementation plan and the earlier PRD.
 

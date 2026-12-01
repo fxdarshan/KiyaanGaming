@@ -13,7 +13,7 @@ EMAIL = 'info@kiyaangaming.com'
 NYC = 'new-year-crackers/'
 GAMES = [
     {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
-     'thumb': NYC + 'thumb.webp',
+     'thumb': NYC + 'tile.webp',
      # Key art with the game title and headline drawn in (made on the design canvas).
      'banner_art': {'src': NYC + 'banner-title.webp', 'small': NYC + 'banner-title-1200.webp',
                     'alt': 'New Year Crackers. Booming Wins. Year of the Pig.'},
@@ -30,13 +30,16 @@ GAMES = [
                  (NYC + 'symbol-drum.webp', 'Drum'), (NYC + 'symbol-lantern.webp', 'Lantern'),
                  (NYC + 'symbol-ingot.webp', 'Gold ingot'), (NYC + 'symbol-coins.webp', 'Lucky coins'),
                  (NYC + 'symbol-scatter.webp', 'Firecracker scatter')]},
-    {'slug': 'desert-dusk', 'title': 'Desert Dusk', 'thumb': 'thumb-2-desert-dusk.jpg',
+    # Made-up games that reuse New Year Crackers art, to show the lobby layout. Replace with real games.
+    {'slug': 'lion-dance-fortune', 'title': 'Lion Dance Fortune', 'thumb': 'lion-dance-fortune/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
-    {'slug': 'deep-sea', 'title': 'Deep Sea', 'thumb': 'thumb-3-deep-sea.jpg',
+    {'slug': 'thunder-drums', 'title': 'Thunder Drums', 'thumb': 'thunder-drums/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
-    {'slug': 'night-forest', 'title': 'Night Forest', 'thumb': 'thumb-4-night-forest.jpg',
+    {'slug': 'golden-ingots', 'title': 'Golden Ingots', 'thumb': 'golden-ingots/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
-    {'slug': 'ember-peak', 'title': 'Ember Peak', 'thumb': 'thumb-5-ember-peak.jpg',
+    {'slug': 'lucky-coins', 'title': 'Lucky Coins', 'thumb': 'lucky-coins/tile.webp',
+     'status': 'Concept', 'demo': False, 'placeholder': True},
+    {'slug': 'lantern-festival', 'title': 'Lantern Festival', 'thumb': 'lantern-festival/tile.webp',
      'status': 'Coming soon', 'demo': False, 'placeholder': True},
 ]
 TAGLINE = '[One line on the theme and the main feature of this game.]'
@@ -45,7 +48,7 @@ DEFAULT_FACTS = [('Type', 'Video slot'), ('Layout', '[Reels and rows]'),
 
 
 def art_alt(game):
-    return f"Placeholder artwork for {game['title']}" if game['placeholder'] else f"{game['title']} key art"
+    return f"{game['title']} (placeholder game)" if game['placeholder'] else game['title']
 
 PLAY = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">'
         '<path d="M2 1.2v11.6L12.4 7z"/></svg>')
@@ -110,7 +113,7 @@ def card(game, root='', featured=False):
     cls = 'game-card featured' if featured else 'game-card'
     return f"""<a class="{cls}" href="{root}games/{game['slug']}.html">
 <img src="{root}media/{game['thumb']}" alt="{art_alt(game)}" loading="lazy">
-<span class="meta"><span class="name">{game['title']}</span><span class="status">{game['status']}</span></span>
+<span class="meta"><span class="status">{game['status']}</span></span>
 </a>"""
 
 
