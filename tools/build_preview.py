@@ -74,11 +74,13 @@ def layout(title, body, root='', active='', script=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}styles.css">
+<link rel="icon" type="image/png" href="{root}favicon-64.png">
+<link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 </head>
 <body>
 <header class="site-header">
 <div class="wrap">
-<a class="brand" href="{root}index.html"><span class="mark" aria-hidden="true"></span><b>KIYAAN</b><span class="sub">GAMING</span></a>
+<a class="brand" href="{root}index.html"><img src="{root}media/brand/kiyaan-gaming-logo-160.webp" srcset="{root}media/brand/kiyaan-gaming-logo-160.webp 1x, {root}media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
 <nav class="nav" aria-label="Main">
 {nav('Games', 'games.html', 'games')}
 {nav('Studio', 'studio.html', 'studio')}
@@ -92,6 +94,7 @@ def layout(title, body, root='', active='', script=False):
 <footer class="site-footer">
 <div class="wrap">
 <div class="about">
+<img class="footer-logo" src="{root}media/brand/kiyaan-gaming-logo-320.webp" alt="Kiyaan Gaming" width="99" height="104" loading="lazy">
 <p>Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
 <p>Draft preview. Game titles, artwork and some text are placeholders.</p>
 <p>© 2026 Kiyaan Gaming. All rights reserved.</p>

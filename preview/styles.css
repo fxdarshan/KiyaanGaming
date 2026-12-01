@@ -178,3 +178,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .game-card:hover img, .game-card:focus-visible img { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
 .game-card .meta { gap: 0; }
 @media (prefers-reduced-motion: reduce) { .game-card:hover img { transform: none; } }
+
+/* Logo */
+.brand img { height: 78px; width: auto; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); transition: transform .2s; }
+.brand:hover img { transform: scale(1.04); }
+.site-header .wrap { padding-block: 10px; }
+.footer-logo { align-self: flex-start; height: 104px; width: auto; margin-bottom: 8px; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
+@media (max-width: 640px) { .brand img { height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .brand:hover img { transform: none; } }
