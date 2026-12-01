@@ -13,7 +13,10 @@ EMAIL = 'info@kiyaangaming.com'
 NYC = 'new-year-crackers/'
 GAMES = [
     {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
-     'thumb': NYC + 'thumb.webp', 'banner': NYC + 'banner.webp',
+     'thumb': NYC + 'thumb.webp',
+     # Key art with the game title and headline drawn in (made on the design canvas).
+     'banner_art': {'src': NYC + 'banner-title.webp', 'small': NYC + 'banner-title-1200.webp',
+                    'alt': 'New Year Crackers. Booming Wins. Year of the Pig.'},
      'status': 'In development', 'demo': False, 'placeholder': False,
      'tagline': 'Golden pigs, lucky lanterns and firecrackers in a Chinese New Year slot '
                 'where winning symbols upgrade in chain reactions.',
@@ -130,12 +133,11 @@ def home():
         action = f'<a class="btn" href="games/{top["slug"]}.html#demo">{PLAY}Play demo</a>'
     else:
         action = f'<a class="btn" href="games/{top["slug"]}.html">View game</a>'
+    art = top['banner_art']
     return layout('Home', f"""<section class="hero wrap">
-<div class="hero-banner">
-<img src="media/{top['banner']}" alt="{top['title']} game screen">
-<p class="eyebrow">Featured game</p>
-<h1>{top['title']}</h1>
-<p class="lede">{top.get('tagline', TAGLINE)}</p>
+<div class="hero-banner art-title">
+<img src="media/{art['src']}" srcset="media/{art['small']} 1200w, media/{art['src']} 2400w" sizes="(max-width: 1200px) 100vw, 1200px" alt="{art['alt']}" width="2400" height="1029">
+<h1 class="sr-only">{top['title']}</h1>
 {action}
 </div>
 </section>
