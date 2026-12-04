@@ -31,6 +31,7 @@ PALETTES = {
     'indigo': dict(light='#9DB6FF', base='#3445B8', dark='#0C123C', ink='#080C2B'),
     'pink':   dict(light='#FFD3EE', base='#E2409A', dark='#4A0A30', ink='#3A0624'),
     'violet': dict(light='#BFA2FF', base='#5B2BC4', dark='#120830', ink='#0C0522'),
+    'canyon': dict(light='#FFC27A', base='#B8401C', dark='#2A0B06', ink='#1E0804'),
     'desert': dict(light='#FFD98A', base='#D9651E', dark='#2B0B3A', ink='#1E0629'),
 }
 
@@ -58,8 +59,8 @@ TILES = [
          art=('lantern-pot.webp', 440, 128), extra=('lanterns.webp', 150, -40)),
     dict(slug='3-riches-pharaohs', name=['3 RICHES', 'PHARAOHS'], palette='desert',
          art=('pharaoh-red.webp', 540, 96), title_art=('pharaohs-title.webp', 540)),
-    dict(slug='gem-vault', name=['GEM', 'VAULT'], palette='violet', font='cinzel',
-         art=('gems-hero.webp', 530, 120)),
+    dict(slug='lost-gold-train', name=['THE LOST', 'GOLD TRAIN'], palette='canyon',
+         art=('outlaw.webp', 520, 14), title_art=('lost-gold-train-title.webp', 520)),
 ]
 
 NAME_MAX_W = 540   # px available for the name

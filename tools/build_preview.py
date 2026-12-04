@@ -12,6 +12,7 @@ EMAIL = 'info@kiyaangaming.com'
 # Image paths are relative to preview/media/. Games marked 'placeholder' are stand-ins.
 NYC = 'new-year-crackers/'
 RP = '3-riches-pharaohs/'
+LGT = 'lost-gold-train/'
 GAMES = [
     {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
      'thumb': NYC + 'tile.webp',
@@ -46,16 +47,20 @@ GAMES = [
          ('wild', 'Queen wild'), ('horus', 'Horus mask'), ('anubis', 'Anubis mask'), ('bastet', 'Bastet mask'),
          ('cobra', 'Cobra mask'), ('expand', 'Expand pharaoh'), ('multi', 'Multi pharaoh'),
          ('collect', 'Collect pharaoh'))]},
-    # Concept mockup drawn by tools/make_mockups.py: an 8x8 gems grid.
-    {'slug': 'gem-vault', 'title': 'Gem Vault', 'thumb': 'gem-vault/tile.webp',
-     'status': 'Concept', 'demo': False, 'placeholder': True,
-     'tagline': 'An 8 × 8 grid of glittering gems where every cascade grows the multiplier.',
-     'facts': [('Type', 'Video slot'), ('Layout', '8 × 8 grid, cascading wins'),
-               ('Feature', 'Growing multiplier'), ('Availability', 'Licensing or acquisition')],
-     'screens': [('gem-vault/screen.webp', 'Gem Vault game screen mockup')],
-     'symbols': [(f'gem-vault/symbol-{n}.webp', l) for n, l in (
-         ('ruby', 'Ruby'), ('sapphire', 'Sapphire'), ('emerald', 'Emerald'), ('amethyst', 'Amethyst'),
-         ('topaz', 'Topaz'), ('aqua', 'Aquamarine'), ('diamond', 'Diamond'))]},
+    # Art exported by tools/export_lost_gold_train.py from the playable prototype.
+    {'slug': 'lost-gold-train', 'title': 'The Lost Gold Train', 'thumb': LGT + 'tile.webp',
+     'status': 'In development', 'demo': False, 'placeholder': False,
+     'tagline': 'A Wild West hold-up on a gold train. Power Dynamite wilds carry multipliers up to ×10, '
+                'and in free spins one symbol expands to fill whole reels.',
+     'facts': [('Type', 'Video slot'), ('Theme', 'Wild West'), ('Layout', '5 reels, 3 rows, 10 lines'),
+               ('Features', 'Power Dynamite wilds (×2 to ×10), 10 free spins with an expanding symbol, '
+                            'feature buy'),
+               ('Availability', 'Licensing or acquisition')],
+     'screens': [(LGT + 'screen-base.webp', 'The Lost Gold Train base game'),
+                 (LGT + 'screen-free-spins.webp', 'The Lost Gold Train free spins, the Outlaw expanded')],
+     'symbols': [(f'{LGT}symbol-{n}.webp', l) for n, l in (
+         ('outlaw', 'The Outlaw'), ('train', 'Steam train'), ('gold', 'Gold bars'), ('star', "Sheriff's star"),
+         ('wanted', 'Wanted poster'), ('wild', 'Wild'), ('scatter', 'Scatter'), ('power', 'Power Dynamite'))]},
     # Made-up games that reuse New Year Crackers art, to show the lobby layout. Replace with real games.
     {'slug': 'lion-dance-fortune', 'title': 'Lion Dance Fortune', 'thumb': 'lion-dance-fortune/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
