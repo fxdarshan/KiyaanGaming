@@ -204,3 +204,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .symbols img { height: 60px; }
   .symbols figcaption { font-size: 12px; }
 }
+
+/* Lobby: games with a playable demo */
+.game-card .status.live { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
+.game-card .status.live svg { width: 10px; height: 10px; }
