@@ -268,6 +268,7 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 1 Dec 2026 | Planning documents published in the public GitHub repository at the owner's request, as an accepted exception to R-OPS-06 until the repository moves to a private studio account. |
 | 1 Dec 2026 | New Year Crackers art in `Website\games\New year Crackers\` used for the first game on the site. |
 | 1 Dec 2026 | Lion cub logo adopted as the Kiyaan Gaming logo, shown with a thick white outline on a transparent background. |
+| 4 Dec 2026 | 3 Riches Pharaohs art in `Website\games\3 Riches_Pharaohs\` used for the second game on the site, in place of the Candy Carnival concept mockup. |
 
 ## 13. Open questions
 

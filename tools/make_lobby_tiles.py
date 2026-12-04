@@ -31,6 +31,7 @@ PALETTES = {
     'indigo': dict(light='#9DB6FF', base='#3445B8', dark='#0C123C', ink='#080C2B'),
     'pink':   dict(light='#FFD3EE', base='#E2409A', dark='#4A0A30', ink='#3A0624'),
     'violet': dict(light='#BFA2FF', base='#5B2BC4', dark='#120830', ink='#0C0522'),
+    'desert': dict(light='#FFD98A', base='#D9651E', dark='#2B0B3A', ink='#1E0629'),
 }
 
 # Name lettering: (CSS family, weight, font file in art/fonts). Default is Shojumaru.
@@ -41,6 +42,7 @@ FONTS_BY_KEY = {
 }
 
 # art: (cut-out, width in px, top in px). extra: optional second layer drawn behind.
+# title_art: optional (cut-out, width in px) of the game's own title, used instead of drawn lettering.
 TILES = [
     dict(slug='new-year-crackers', name=['NEW YEAR', 'CRACKERS'], palette='red',
          art=('pig.webp', 330, 22)),
@@ -54,8 +56,8 @@ TILES = [
          art=('coins.webp', 430, 70)),
     dict(slug='lantern-festival', name=['LANTERN', 'FESTIVAL'], palette='indigo',
          art=('lantern-pot.webp', 440, 128), extra=('lanterns.webp', 150, -40)),
-    dict(slug='candy-carnival', name=['CANDY', 'CARNIVAL'], palette='pink', font='fredoka',
-         art=('candy-hero.webp', 520, 48)),
+    dict(slug='3-riches-pharaohs', name=['3 RICHES', 'PHARAOHS'], palette='desert',
+         art=('pharaoh-red.webp', 540, 96), title_art=('pharaohs-title.webp', 540)),
     dict(slug='gem-vault', name=['GEM', 'VAULT'], palette='violet', font='cinzel',
          art=('gems-hero.webp', 530, 120)),
 ]
@@ -94,6 +96,10 @@ def tile_html(t):
                  f'<img src="{(CUT / e).as_uri()}" style="position:absolute; right:28px; top:{e_top - 20}px; width:{e_w}px; '
                  f'transform: scaleX(-1); filter: drop-shadow(0 0 24px rgba(255,140,60,0.6))">')
     lines = ''.join(f'<div>{line}</div>' for line in t['name'])
+    if 'title_art' in t:
+        ta, ta_w = t['title_art']
+        lines = (f'<img src="{(CUT / ta).as_uri()}" alt="" style="width:{ta_w}px; display:block; margin:0 auto; '
+                 f'filter: drop-shadow(0 10px 18px rgba(0,0,0,0.6))">')
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face {{ font-family: {family}; font-weight: {weight}; src: url('{(FONTS / font_file).as_uri()}') format('woff2'); }}
 @font-face {{ font-family: Inter; font-weight: 700; src: url('{(FONTS / 'inter-latin-700-normal.woff2').as_uri()}') format('woff2'); }}
@@ -127,7 +133,7 @@ def main():
             page.goto(html.as_uri(), wait_until='networkidle')
             page.evaluate('document.fonts.ready')
             family, weight, _ = FONTS_BY_KEY[t.get('font', 'shojumaru')]
-            if not page.evaluate(f"document.fonts.check('{weight} 40px {family}')"):
+            if 'title_art' not in t and not page.evaluate(f"document.fonts.check('{weight} 40px {family}')"):
                 raise SystemExit(f'{family} font did not load')
             if not page.evaluate("[...document.images].every(i => i.complete && i.naturalWidth > 0)"):
                 raise SystemExit(f"An image did not load for {t['slug']}")

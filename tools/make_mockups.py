@@ -9,6 +9,7 @@ Writes, for each game, into preview/media/<slug>/:
     symbol-<name>.webp  each symbol on a transparent background
 and the lobby-tile cut-outs art/cutouts/candy-hero.webp and art/cutouts/gems-hero.webp.
 Then run tools/make_lobby_tiles.py for the tiles.
+The candy game is no longer listed on the site (3 Riches Pharaohs took its place), so its output is not used.
 Needs Pillow and Playwright.
 """
 import math

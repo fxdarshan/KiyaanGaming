@@ -11,6 +11,7 @@ EMAIL = 'info@kiyaangaming.com'
 # The first game in the list is featured on the home page banner.
 # Image paths are relative to preview/media/. Games marked 'placeholder' are stand-ins.
 NYC = 'new-year-crackers/'
+RP = '3-riches-pharaohs/'
 GAMES = [
     {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
      'thumb': NYC + 'tile.webp',
@@ -30,16 +31,22 @@ GAMES = [
                  (NYC + 'symbol-drum.webp', 'Drum'), (NYC + 'symbol-lantern.webp', 'Lantern'),
                  (NYC + 'symbol-ingot.webp', 'Gold ingot'), (NYC + 'symbol-coins.webp', 'Lucky coins'),
                  (NYC + 'symbol-scatter.webp', 'Firecracker scatter')]},
-    # Concept mockups drawn by tools/make_mockups.py: a 5x5 candy grid and an 8x8 gems grid.
-    {'slug': 'candy-carnival', 'title': 'Candy Carnival', 'thumb': 'candy-carnival/tile.webp',
-     'status': 'Concept', 'demo': False, 'placeholder': True,
-     'tagline': 'A bright 5 × 5 candy grid where clusters pop and new candies cascade in.',
-     'facts': [('Type', 'Video slot'), ('Layout', '5 × 5 grid, cluster pays'),
-               ('Feature', 'Cascades'), ('Availability', 'Licensing or acquisition')],
-     'screens': [('candy-carnival/screen.webp', 'Candy Carnival game screen mockup')],
-     'symbols': [(f'candy-carnival/symbol-{n}.webp', l) for n, l in (
-         ('lollipop', 'Lollipop'), ('heart', 'Heart candy'), ('wrapped', 'Wrapped candy'), ('star', 'Star candy'),
-         ('gumdrop', 'Gumdrop'), ('bonbon', 'Bonbon'), ('bean', 'Jelly bean'))]},
+    # Art exported by tools/export_3_riches_pharaohs.py.
+    {'slug': '3-riches-pharaohs', 'title': '3 Riches Pharaohs', 'thumb': RP + 'tile.webp',
+     'status': 'In development', 'demo': False, 'placeholder': False,
+     'tagline': 'Three pharaohs stand over the reels, each with its own power: Expand, Multi and Collect. '
+                'Gold coins feed a bonus round with four jackpots.',
+     'facts': [('Type', 'Video slot'), ('Theme', 'Ancient Egypt'), ('Layout', '5 reels, 3 rows'),
+               ('Features', 'Expand, Multi and Collect pharaohs, coin bonus round, '
+                            'Grand, Major, Minor and Mini jackpots'),
+               ('Availability', 'Licensing or acquisition')],
+     'screens': [(RP + 'screen-base.webp', '3 Riches Pharaohs base game'),
+                 (RP + 'screen-bonus.webp', '3 Riches Pharaohs bonus round')],
+     'symbols': [(f'{RP}symbol-{n}.webp', l) for n, l in (
+         ('wild', 'Queen wild'), ('horus', 'Horus mask'), ('anubis', 'Anubis mask'), ('bastet', 'Bastet mask'),
+         ('cobra', 'Cobra mask'), ('expand', 'Expand pharaoh'), ('multi', 'Multi pharaoh'),
+         ('collect', 'Collect pharaoh'))]},
+    # Concept mockup drawn by tools/make_mockups.py: an 8x8 gems grid.
     {'slug': 'gem-vault', 'title': 'Gem Vault', 'thumb': 'gem-vault/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True,
      'tagline': 'An 8 × 8 grid of glittering gems where every cascade grows the multiplier.',
