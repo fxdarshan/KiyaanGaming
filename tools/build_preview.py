@@ -50,7 +50,7 @@ GAMES = [
     # Art exported by tools/export_lost_gold_train.py from the playable prototype.
     # Playable demo made by tools/make_lost_gold_train_demo.py into preview/demos/lost-gold-train/.
     {'slug': 'lost-gold-train', 'title': 'The Lost Gold Train', 'thumb': LGT + 'tile.webp',
-     'status': 'Playable demo', 'demo': 'demos/lost-gold-train/index.html', 'demo_size': '15 MB',
+     'status': 'Playable demo', 'demo': 'demos/lost-gold-train/index.html',
      'demo_poster': LGT + 'demo-poster.webp', 'placeholder': False,
      'tagline': 'A Wild West hold-up on a gold train. Power Dynamite wilds carry multipliers up to ×10, '
                 'and in free spins one symbol expands to fill whole reels.',
@@ -78,6 +78,10 @@ GAMES = [
 TAGLINE = '[One line on the theme and the main feature of this game.]'
 DEFAULT_FACTS = [('Type', 'Video slot'), ('Layout', '[Reels and rows]'),
                  ('Main feature', '[Feature name]'), ('Availability', 'Licensing or acquisition')]
+
+
+def demo_mb(game):
+    return round((OUT / game['demo']).stat().st_size / 1e6)
 
 
 def art_alt(game):
@@ -149,7 +153,7 @@ def card(game, root='', featured=False):
     cls = 'game-card featured' if featured else 'game-card'
     return f"""<a class="{cls}" href="{root}games/{game['slug']}.html">
 <img src="{root}media/{game['thumb']}" alt="{art_alt(game)}" loading="lazy">
-<span class="meta"><span class="status">{game['status']}</span></span>
+<span class="meta"><span class="{'status live' if game['demo'] else 'status'}">{PLAY if game['demo'] else ''}{game['status']}</span></span>
 </a>"""
 
 
@@ -256,7 +260,7 @@ def game_page(game):
 <img src="{root}media/{game['demo_poster']}" alt="" loading="lazy">
 <div class="demo-start">
 <button class="btn" type="button" data-demo-start>{PLAY}Play demo</button>
-<span>Free demo. No real money, no wagering. About {game['demo_size']}.</span>
+<span>Free demo. No real money, no wagering. About {demo_mb(game)} MB.</span>
 </div>
 </div>
 </section>

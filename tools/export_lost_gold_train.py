@@ -22,7 +22,7 @@ from PIL import Image
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 CUT = Path(__file__).resolve().parent.parent / 'art' / 'cutouts'
-UI_TOP = 864   # captures: the buy button, message bar and bottom bar start below this line
+UI_TOP = 930   # captures: the SPIN button and the bottom bar (credit, bet, win) start below this line
 
 
 def save(im, path, q=82):

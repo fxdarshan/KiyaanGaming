@@ -269,7 +269,7 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 1 Dec 2026 | New Year Crackers art in `Website\games\New year Crackers\` used for the first game on the site. |
 | 1 Dec 2026 | Lion cub logo adopted as the Kiyaan Gaming logo, shown with a thick white outline on a transparent background. |
 | 4 Dec 2026 | 3 Riches Pharaohs art in `Website\games\3 Riches_Pharaohs\` used for the second game on the site, in place of the Candy Carnival concept mockup. |
-| 4 Dec 2026 | The Lost Gold Train used for the third game on the site, in place of the Gem Vault concept mockup. Its art comes from the playable prototype `the-lost-gold-train-prototype.html`. |
+| 4 Dec 2026 | The Lost Gold Train used for the third game on the site, in place of the Gem Vault concept mockup. Its art and demo come from the single-file build in the game's repository (github.com/fxdarshan/The-Lost-Gold-Train, `dist/`, build 202611240609), which has the night free-spins background. |
 | 4 Dec 2026 | The Lost Gold Train prototype published as the site's first playable demo, under the studio's own site, with the demo controls and cheats removed. It loads only when a visitor presses Play demo. |
 
 ## 13. Open questions

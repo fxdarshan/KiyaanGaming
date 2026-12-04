@@ -3,13 +3,16 @@
 Run from the Website folder:
     python tools/make_lost_gold_train_demo.py "games/The Lost Gold Train/the-lost-gold-train-prototype.html" preview/demos/lost-gold-train/index.html
 
+Source: the single-file build dist/the-lost-gold-train-prototype.html from the game's repository
+(github.com/fxdarshan/The-Lost-Gold-Train), copied into the game folder.
+
 What changes from the prototype (the game itself and its maths stay the same):
 - the demo controls panel is hidden and its scripted spin list is emptied, so every spin is random
 - the cheat menu and its hotkeys are removed
-- sound files and win banners that were never supplied are dropped from the asset list
-  (the game falls back to its built-in sounds and drawn banners, as it does in the prototype)
+- sound effects and art that were never supplied (file paths, not embedded) are dropped from the asset
+  list; the game falls back to its built-in sounds and drawn art, as it does in the prototype
 - the game fills its window with no margin
-- the symbol win animations are scaled to 60% and recompressed, to cut the download
+- large WebP images (animations, mascot, logo) are recompressed at the same size, to cut the download
 Needs Pillow (pip install pillow).
 """
 import base64
@@ -34,24 +37,27 @@ def must_sub(pattern, repl, text, count=1, flags=re.S):
 # 1. Remove the cheats script (cheat button, menu and hotkeys).
 html = must_sub(r'<script>\s*/\* src/cheats\.js \*/.*?</script>\s*', '', html)
 
-# 2. Empty the scripted spin list that the demo panel loads on start.
-html = must_sub(r"G\.queue = \[\{ type: 'small' \}.*?\];", 'G.queue = [];', html)
+# 2. Empty the scripted spin list if the demo panel loads one on start (older builds did).
+html = re.sub(r"G\.queue = \[\{ type: .*?\];", 'G.queue = [];', html, count=1, flags=re.S)
 
 # 3. Drop assets that were never supplied, so the page makes no failed requests.
-html = must_sub(r'sounds: \{.*?\n  \}', 'sounds: {}', html)
-html = re.sub(r"\n\s*\w+:\s*'assets/images/[^']+',?[^\n]*", '', html)
+html = re.sub(r"\n\s*\w+:\s*'assets/(images|audio)/[^']+',?[^\n]*", '', html)
 
-# 4. Smaller win animations. Frame sizes come from the sheet size, so scaling is safe.
+# 4. Recompress large WebP images at the same pixel size (frame sizes come from the sheet size).
 def shrink(m):
     key, data = m.group(1), m.group(2)
-    im = Image.open(io.BytesIO(base64.b64decode(data)))
-    im = im.resize((round(im.width * 0.6), round(im.height * 0.6)), Image.LANCZOS)
+    raw = base64.b64decode(data)
+    im = Image.open(io.BytesIO(raw))
+    if getattr(im, 'n_frames', 1) > 1:
+        return m.group(0)
     buf = io.BytesIO()
     im.save(buf, 'WEBP', quality=70, method=6)
-    return f"{key}: '{''.join(['data:image/webp;base64,', base64.b64encode(buf.getvalue()).decode()])}'"
+    if buf.tell() >= len(raw):
+        return m.group(0)
+    return f"{key}: 'data:image/webp;base64,{base64.b64encode(buf.getvalue()).decode()}'"
 
-html, n = re.subn(r"(sym_\w+_win):\s*'data:image/webp;base64,([A-Za-z0-9+/=]+)'", shrink, html)
-print(f'{n} win animations recompressed')
+html, n = re.subn(r"(\w+):\s*'data:image/webp;base64,([A-Za-z0-9+/=]{400000,})'", shrink, html)
+print(f'{n} large images checked')
 
 # 5. Fill the window: the prototype leaves a 12 px margin round the game for its panel layout.
 html = must_sub(r'Math\.min\(\(r\.width - 24\) / cv\.width, \(r\.height - 24\) / cv\.height\)',
