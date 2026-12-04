@@ -32,6 +32,7 @@ PALETTES = {
     'pink':   dict(light='#FFD3EE', base='#E2409A', dark='#4A0A30', ink='#3A0624'),
     'violet': dict(light='#BFA2FF', base='#5B2BC4', dark='#120830', ink='#0C0522'),
     'canyon': dict(light='#FFC27A', base='#B8401C', dark='#2A0B06', ink='#1E0804'),
+    'winter': dict(light='#BDEBFF', base='#2A6FC0', dark='#0A1C3E', ink='#06122A'),
     'desert': dict(light='#FFD98A', base='#D9651E', dark='#2B0B3A', ink='#1E0629'),
 }
 
@@ -55,8 +56,8 @@ TILES = [
          art=('ingot.webp', 500, 120)),
     dict(slug='lucky-coins', name=['LUCKY', 'COINS'], palette='orange',
          art=('coins.webp', 430, 70)),
-    dict(slug='lantern-festival', name=['LANTERN', 'FESTIVAL'], palette='indigo',
-         art=('lantern-pot.webp', 440, 128), extra=('lanterns.webp', 150, -40)),
+    dict(slug='x-mas-dolls', name=['X-MAS', 'DOLLS'], palette='winter',
+         art=('x-mas-santa.webp', 330, 40), title_art=('x-mas-dolls-title.webp', 440)),
     dict(slug='3-riches-pharaohs', name=['3 RICHES', 'PHARAOHS'], palette='desert',
          art=('pharaoh-red.webp', 540, 96), title_art=('pharaohs-title.webp', 540)),
     dict(slug='lost-gold-train', name=['THE LOST', 'GOLD TRAIN'], palette='canyon',

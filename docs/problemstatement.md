@@ -271,6 +271,9 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 4 Dec 2026 | 3 Riches Pharaohs art in `Website\games\3 Riches_Pharaohs\` used for the second game on the site, in place of the Candy Carnival concept mockup. |
 | 4 Dec 2026 | The Lost Gold Train used for the third game on the site, in place of the Gem Vault concept mockup. Its art and demo come from the single-file build in the game's repository (github.com/fxdarshan/The-Lost-Gold-Train, `dist/`, build 202611240609), which has the night free-spins background. |
 | 4 Dec 2026 | The Lost Gold Train prototype published as the site's first playable demo, under the studio's own site, with the demo controls and cheats removed. It loads only when a visitor presses Play demo. |
+| 4 Dec 2026 | X-mas Dolls (Demo-SLot-Game repository) added as a playable demo in place of the Lantern Festival placeholder. |
+| 4 Dec 2026 | New Year Crackers gets a playable demo from the 01_New_Year_Crackers prototype; its page now describes that prototype's book-style rules (10 lines, Firecracker wild and scatter, expanding symbol in free spins), at the owner's choice. |
+| 4 Dec 2026 | Public demos carry no code comments, cheats or demo controls, so no reference-game, tool or personal names reach visitors. |
 
 ## 13. Open questions
 

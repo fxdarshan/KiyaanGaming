@@ -1,0 +1,9 @@
+{
+  "name": "kiyaan-gaming-website-tools",
+  "private": true,
+  "description": "Tools for the Kiyaan Gaming website. Only tools/make_demo.py needs this (npm install).",
+  "type": "module",
+  "devDependencies": {
+    "terser": "^5.31.0"
+  }
+}

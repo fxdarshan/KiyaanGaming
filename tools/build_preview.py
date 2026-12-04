@@ -13,25 +13,28 @@ EMAIL = 'info@kiyaangaming.com'
 NYC = 'new-year-crackers/'
 RP = '3-riches-pharaohs/'
 LGT = 'lost-gold-train/'
+XD = 'x-mas-dolls/'
 GAMES = [
     {'slug': 'new-year-crackers', 'title': 'New Year Crackers',
      'thumb': NYC + 'tile.webp',
      # Key art with the game title and headline drawn in (made on the design canvas).
      'banner_art': {'src': NYC + 'banner-title.webp', 'small': NYC + 'banner-title-1200.webp',
                     'alt': 'New Year Crackers. Booming Wins. Year of the Pig.'},
-     'status': 'In development', 'demo': False, 'placeholder': False,
-     'tagline': 'Golden pigs, lucky lanterns and firecrackers in a Chinese New Year slot '
-                'where winning symbols upgrade in chain reactions.',
+     # Playable demo made by tools/make_demo.py from the 01_New_Year_Crackers prototype (book-style rules).
+     'status': 'Playable demo', 'demo': 'demos/new-year-crackers/index.html',
+     'demo_poster': NYC + 'demo-poster.webp', 'placeholder': False,
+     'tagline': 'Golden pigs, lion dancers and lucky lanterns in a Chinese New Year slot. The Firecracker is '
+                'wild and scatter, and in free spins one symbol expands to fill whole reels.',
      'facts': [('Type', 'Video slot'), ('Theme', 'Chinese New Year'),
-               ('Layout', '5 reels, 3 rows, 20 lines'),
-               ('Features', 'Symbol upgrade chains, three Lantern features, free spins'),
+               ('Layout', '5 reels, 3 rows, 10 lines'),
+               ('Features', 'Firecracker wild and scatter, 10 free spins with an expanding symbol, retriggers'),
                ('Availability', 'Licensing or acquisition')],
      'screens': [(NYC + 'screen-base.webp', 'New Year Crackers base game'),
                  (NYC + 'screen-free-spins.webp', 'New Year Crackers free spins')],
-     'symbols': [(NYC + 'symbol-pig.webp', 'Golden pig'), (NYC + 'symbol-lion.webp', 'Lion dance mask'),
+     'symbols': [(NYC + 'symbol-pig.webp', 'Fortune pig'), (NYC + 'symbol-lion.webp', 'Lion dance mask'),
                  (NYC + 'symbol-drum.webp', 'Drum'), (NYC + 'symbol-lantern.webp', 'Lantern'),
                  (NYC + 'symbol-ingot.webp', 'Gold ingot'), (NYC + 'symbol-coins.webp', 'Lucky coins'),
-                 (NYC + 'symbol-scatter.webp', 'Firecracker scatter')]},
+                 (NYC + 'symbol-scatter.webp', 'Firecracker wild and scatter')]},
     # Art exported by tools/export_3_riches_pharaohs.py.
     {'slug': '3-riches-pharaohs', 'title': '3 Riches Pharaohs', 'thumb': RP + 'tile.webp',
      'status': 'In development', 'demo': False, 'placeholder': False,
@@ -63,6 +66,21 @@ GAMES = [
      'symbols': [(f'{LGT}symbol-{n}.webp', l) for n, l in (
          ('outlaw', 'The Outlaw'), ('train', 'Steam train'), ('gold', 'Gold bars'), ('star', "Sheriff's star"),
          ('wanted', 'Wanted poster'), ('wild', 'Wild'), ('scatter', 'Scatter'), ('power', 'Power Dynamite'))]},
+    # Playable demo made by tools/make_demo.py; art exported by tools/export_x_mas_dolls.py.
+    {'slug': 'x-mas-dolls', 'title': 'X-mas Dolls', 'thumb': XD + 'tile.webp',
+     'status': 'Playable demo', 'demo': 'demos/x-mas-dolls/index.html',
+     'demo_poster': XD + 'demo-poster.webp', 'placeholder': False,
+     'tagline': 'Christmas nesting dolls whose winning symbols upgrade into bigger wins. A Wild doll on the '
+                'middle reel can wake one of three reindeer features, including free spins with a Wild on every spin.',
+     'facts': [('Type', 'Video slot'), ('Theme', 'Christmas'), ('Layout', '5 reels, 3 rows, 17 lines'),
+               ('Features', 'Winning symbol upgrades, Wild on the middle reel with three reindeer features, '
+                            '7 free spins with a Wild on every spin'),
+               ('Availability', 'Licensing or acquisition')],
+     'screens': [(XD + 'screen-base.webp', 'X-mas Dolls base game'),
+                 (XD + 'screen-free-spins.webp', 'X-mas Dolls free spins')],
+     'symbols': [(f'{XD}symbol-{n}.webp', l) for n, l in (
+         ('santa', 'Santa'), ('mrs-claus', 'Mrs Claus'), ('elf', 'Elf'), ('nutcracker', 'Nutcracker'),
+         ('snowman', 'Snowman'), ('wild', 'Wild doll'), ('reindeer', 'Reindeer feature'), ('angel', 'Angel doll'))]},
     # Made-up games that reuse New Year Crackers art, to show the lobby layout. Replace with real games.
     {'slug': 'lion-dance-fortune', 'title': 'Lion Dance Fortune', 'thumb': 'lion-dance-fortune/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
@@ -72,8 +90,6 @@ GAMES = [
      'status': 'Concept', 'demo': False, 'placeholder': True},
     {'slug': 'lucky-coins', 'title': 'Lucky Coins', 'thumb': 'lucky-coins/tile.webp',
      'status': 'Concept', 'demo': False, 'placeholder': True},
-    {'slug': 'lantern-festival', 'title': 'Lantern Festival', 'thumb': 'lantern-festival/tile.webp',
-     'status': 'Coming soon', 'demo': False, 'placeholder': True},
 ]
 TAGLINE = '[One line on the theme and the main feature of this game.]'
 DEFAULT_FACTS = [('Type', 'Video slot'), ('Layout', '[Reels and rows]'),

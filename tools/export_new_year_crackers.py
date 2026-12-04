@@ -53,3 +53,9 @@ for name, file in (('symbol-pig.webp', 'sym_wild_idle.png'), ('symbol-lion.webp'
                    ('symbol-scatter.webp', 'Scatter_full.png')):
     im = Image.open(src / file).convert('RGBA'); im = im.crop(im.getbbox()); im.thumbnail((480, 480), Image.LANCZOS)
     save(im, name, 85)
+
+# Poster behind the Play demo button: a 16:9 frame of the playable prototype's base game, if captured
+# (games/New Year Crackers demo/capture-base-game.png, taken from the prototype in a browser).
+capture = src.parent / 'New Year Crackers demo' / 'capture-base-game.png'
+if capture.exists():
+    save(Image.open(capture).convert('RGB').resize((1280, 720), Image.LANCZOS), 'demo-poster.webp', 74)
