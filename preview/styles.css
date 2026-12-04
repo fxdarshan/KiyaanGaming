@@ -208,3 +208,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Lobby: games with a playable demo */
 .game-card .status.live { color: var(--accent); display: inline-flex; align-items: center; gap: 6px; }
 .game-card .status.live svg { width: 10px; height: 10px; }
+
+/* Home slideshow: the banners sit on top of each other and cross-fade */
+.hero-slides { display: grid; }
+.hero-slides > .slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+.hero-slides > .slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+.hero-nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; }
+.hero-nav .dot { width: 28px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--line-3); cursor: pointer; transition: background 0.2s, width 0.2s; }
+.hero-nav .dot:hover { background: var(--text-2); }
+.hero-nav .dot[aria-current="true"] { width: 44px; background: var(--accent); }
+.hero-pause { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-left: 6px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
+.hero-pause:hover { color: var(--text); border-color: var(--line-3); }
+.hero-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hero-slides > .slide { transition: none; } }

@@ -274,6 +274,7 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 4 Dec 2026 | X-mas Dolls (Demo-SLot-Game repository) added as a playable demo in place of the Lantern Festival placeholder. |
 | 4 Dec 2026 | New Year Crackers gets a playable demo from the 01_New_Year_Crackers prototype; its page now describes that prototype's book-style rules (10 lines, Firecracker wild and scatter, expanding symbol in free spins), at the owner's choice. |
 | 4 Dec 2026 | Public demos carry no code comments, cheats or demo controls, so no reference-game, tool or personal names reach visitors. |
+| 4 Dec 2026 | Home banner becomes a slideshow of the four real games (New Year Crackers, The Lost Gold Train, X-mas Dolls, 3 Riches Pharaohs), changing every 10 seconds, with dots, a pause button, swipe, and a pause while hovered. |
 
 ## 13. Open questions
 

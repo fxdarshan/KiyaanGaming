@@ -44,3 +44,62 @@
   var buttons = document.querySelectorAll('[data-demo-start]');
   for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', start);
 })();
+
+// Home: banner slideshow. Changes every 10 seconds; pauses while the pointer or keyboard focus is on it,
+// while the tab is hidden, or when the pause button is pressed. Starts paused for reduced motion.
+(function () {
+  var box = document.querySelector('.hero-slides');
+  if (!box) return;
+  var slides = box.querySelectorAll('.slide');
+  var dots = document.querySelectorAll('.hero-nav .dot');
+  var pauseBtn = document.querySelector('.hero-pause');
+  var interval = Number(box.getAttribute('data-interval')) || 10000;
+  var current = 0, timer = null, hovering = false;
+  var stopped = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PAUSE = pauseBtn ? pauseBtn.innerHTML : '';
+  var PLAY = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8L10.4 6z"/></svg>';
+  if (slides.length < 2) { if (pauseBtn) pauseBtn.hidden = true; return; }
+
+  function show(n) {
+    current = (n + slides.length) % slides.length;
+    for (var i = 0; i < slides.length; i++) {
+      slides[i].classList.toggle('is-active', i === current);
+      if (dots[i]) {
+        if (i === current) dots[i].setAttribute('aria-current', 'true'); else dots[i].removeAttribute('aria-current');
+      }
+    }
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!stopped && !hovering && !document.hidden) timer = setTimeout(function () { show(current + 1); schedule(); }, interval);
+  }
+  function setStopped(v) {
+    stopped = v;
+    if (pauseBtn) {
+      pauseBtn.innerHTML = v ? PLAY : PAUSE;
+      pauseBtn.setAttribute('aria-label', v ? 'Play slideshow' : 'Pause slideshow');
+    }
+    schedule();
+  }
+
+  for (var i = 0; i < dots.length; i++) {
+    (function (n) { dots[n].addEventListener('click', function () { show(n); schedule(); }); })(i);
+  }
+  if (pauseBtn) pauseBtn.addEventListener('click', function () { setStopped(!stopped); });
+  box.addEventListener('mouseenter', function () { hovering = true; schedule(); });
+  box.addEventListener('mouseleave', function () { hovering = false; schedule(); });
+  box.addEventListener('focusin', function () { hovering = true; schedule(); });
+  box.addEventListener('focusout', function () { hovering = false; schedule(); });
+  document.addEventListener('visibilitychange', schedule);
+
+  // Swipe on touch screens.
+  var x0 = null;
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { show(current + (dx < 0 ? 1 : -1)); schedule(); }
+  });
+
+  setStopped(stopped);
+})();

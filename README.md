@@ -11,6 +11,7 @@ Work in progress: the new website for Kiyaan Gaming, a slot game studio.
 - `tools/export_new_year_crackers.py` exports the New Year Crackers screens and symbols at web size.
 - `tools/export_3_riches_pharaohs.py` exports the 3 Riches Pharaohs screens and symbols at web size, and the two layers of its lobby tile (the red pharaoh and the game title) into `art/cutouts/`.
 - `tools/export_lost_gold_train.py` takes The Lost Gold Train's art out of its single-file build (`dist/the-lost-gold-train-prototype.html` in the game's repository, copied into `games/The Lost Gold Train/`), crops two captured game screens, and writes the screens, symbols and tile layers.
+- `tools/make_banners.py` draws the home slideshow banners for The Lost Gold Train, X-mas Dolls and 3 Riches Pharaohs from the art in `art/banners/` (logo and headline on the left, game art on the right, in the style of the New Year Crackers banner). Every game with `banner_art` in `build_preview.py` gets a slide; playable demos come first; slides change every 10 seconds (`site.js`).
 - `tools/make_demo.py` makes a public demo in `preview/demos/<slug>/` from a prototype's single-file build: demo controls, cheats and code comments removed, every spin random, large images recompressed. It needs Node.js: run `npm install` once in this folder.
 - `tools/export_x_mas_dolls.py` exports the X-mas Dolls screens, symbols and tile layers from its single-file build (`dist/x-mas-dolls-prototype.html` in the Demo-SLot-Game repository, copied into `games/X-mas Dolls/`).
 

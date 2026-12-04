@@ -37,6 +37,8 @@ GAMES = [
                  (NYC + 'symbol-scatter.webp', 'Firecracker wild and scatter')]},
     # Art exported by tools/export_3_riches_pharaohs.py.
     {'slug': '3-riches-pharaohs', 'title': '3 Riches Pharaohs', 'thumb': RP + 'tile.webp',
+     'banner_art': {'src': RP + 'banner-title.webp', 'small': RP + 'banner-title-1200.webp',
+                    'alt': '3 Riches Pharaohs. Three Pharaohs. Four Jackpots.'},
      'status': 'In development', 'demo': False, 'placeholder': False,
      'tagline': 'Three pharaohs stand over the reels, each with its own power: Expand, Multi and Collect. '
                 'Gold coins feed a bonus round with four jackpots.',
@@ -53,6 +55,8 @@ GAMES = [
     # Art exported by tools/export_lost_gold_train.py from the playable prototype.
     # Playable demo made by tools/make_lost_gold_train_demo.py into preview/demos/lost-gold-train/.
     {'slug': 'lost-gold-train', 'title': 'The Lost Gold Train', 'thumb': LGT + 'tile.webp',
+     'banner_art': {'src': LGT + 'banner-title.webp', 'small': LGT + 'banner-title-1200.webp',
+                    'alt': 'The Lost Gold Train. All Aboard. Rob the Gold Train.'},
      'status': 'Playable demo', 'demo': 'demos/lost-gold-train/index.html',
      'demo_poster': LGT + 'demo-poster.webp', 'placeholder': False,
      'tagline': 'A Wild West hold-up on a gold train. Power Dynamite wilds carry multipliers up to ×10, '
@@ -68,6 +72,8 @@ GAMES = [
          ('wanted', 'Wanted poster'), ('wild', 'Wild'), ('scatter', 'Scatter'), ('power', 'Power Dynamite'))]},
     # Playable demo made by tools/make_demo.py; art exported by tools/export_x_mas_dolls.py.
     {'slug': 'x-mas-dolls', 'title': 'X-mas Dolls', 'thumb': XD + 'tile.webp',
+     'banner_art': {'src': XD + 'banner-title.webp', 'small': XD + 'banner-title-1200.webp',
+                    'alt': 'X-mas Dolls. Festive Wins. Dolls That Upgrade.'},
      'status': 'Playable demo', 'demo': 'demos/x-mas-dolls/index.html',
      'demo_poster': XD + 'demo-poster.webp', 'placeholder': False,
      'tagline': 'Christmas nesting dolls whose winning symbols upgrade into bigger wins. A Wild doll on the '
@@ -188,16 +194,34 @@ def cta(root=''):
 def home():
     top = GAMES[0]
     cards = '\n'.join(card(g, featured=(g is top)) for g in GAMES)
-    if top['demo']:
-        action = f'<a class="btn" href="games/{top["slug"]}.html#demo">{PLAY}Play demo</a>'
-    else:
-        action = f'<a class="btn" href="games/{top["slug"]}.html">View game</a>'
-    art = top['banner_art']
-    return layout('Home', f"""<section class="hero wrap">
-<div class="hero-banner art-title">
-<img src="media/{art['src']}" srcset="media/{art['small']} 1200w, media/{art['src']} 2400w" sizes="(max-width: 1200px) 100vw, 1200px" alt="{art['alt']}" width="2400" height="1029">
-<h1 class="sr-only">{top['title']}</h1>
+    # Slideshow: every game with banner art, playable demos first. Changes every 10 s (site.js).
+    featured = [g for g in GAMES if g.get('banner_art')]
+    featured.sort(key=lambda g: not g['demo'])
+    slides, dots = [], []
+    for i, g in enumerate(featured):
+        art = g['banner_art']
+        if g['demo']:
+            action = f'<a class="btn" href="games/{g["slug"]}.html#demo">{PLAY}Play demo</a>'
+        else:
+            action = f'<a class="btn" href="games/{g["slug"]}.html">View game</a>'
+        first = i == 0
+        img_load = 'fetchpriority="high"' if first else 'loading="lazy"'
+        slides.append(f"""<div class="hero-banner art-title slide{' is-active' if first else ''}" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(featured)}: {g['title']}">
+<img src="media/{art['src']}" srcset="media/{art['small']} 1200w, media/{art['src']} 2400w" sizes="(max-width: 1200px) 100vw, 1200px" alt="{art['alt']}" width="2400" height="1029" {img_load}>
+<h2 class="sr-only">{g['title']}</h2>
 {action}
+</div>""")
+        dots.append(f'<button type="button" class="dot" aria-label="Show {g["title"]}"{" aria-current=\"true\"" if first else ""}></button>')
+    slides_html = '\n'.join(slides)
+    dots_html = '\n'.join(dots)
+    return layout('Home', f"""<section class="hero wrap">
+<h1 class="sr-only">Kiyaan Gaming: original slot games</h1>
+<div class="hero-slides" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
+{slides_html}
+</div>
+<div class="hero-nav">
+{dots_html}
+<button type="button" class="hero-pause" aria-label="Pause slideshow"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8"/></svg></button>
 </div>
 </section>
 
@@ -221,7 +245,7 @@ def home():
 </div>
 </section>
 
-{cta()}""")
+{cta()}""", script=True)
 
 
 def games():
