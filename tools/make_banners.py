@@ -5,7 +5,7 @@ Run from the Website folder:
     python tools/make_banners.py
 
 Inputs: art/banners/ (key art, backgrounds, logos and characters taken from each game's files; game UI
-cropped off the 3 Riches Pharaohs background; the pharaoh busts sit on the bottom edge),
+cropped off the 3 Riches Pharaohs background; the pharaoh busts fade out at the shoulders),
 art/fonts/inter-latin-700-normal.woff2.
 Output: preview/media/<slug>/banner-title.webp (2400 x 1029) and banner-title-1200.webp.
 The New Year Crackers banner was made on the design canvas and is not drawn here.
@@ -46,11 +46,11 @@ BANNERS = [
 <img src="{u('xd-santa.webp')}" style="position:absolute; left:1560px; bottom:40px; height:760px; filter: drop-shadow(0 30px 36px rgba(0,0,0,0.6));">"""),
     dict(slug='3-riches-pharaohs', headline=('Three Pharaohs.', 'Four Jackpots.'), glow='rgba(255,190,80,0.18)',
          logo=('rp-logo.webp', 760, 44),
-         art=f"""<img src="{u('rp-bg.webp')}" style="position:absolute; right:0; top:-30px; height:1090px;">
-<div style="position:absolute; inset:0; background: radial-gradient(ellipse 760px 520px at 1780px 640px, rgba(255,200,90,0.28), transparent 70%);"></div>
-<img src="{u('rp-expand.webp')}" style="position:absolute; left:1190px; bottom:-8px; width:600px; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.6));">
-<img src="{u('rp-collect.webp')}" style="position:absolute; left:1730px; bottom:-8px; width:600px; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.6));">
-<img src="{u('rp-multi.webp')}" style="position:absolute; left:1420px; bottom:-8px; width:700px; filter: drop-shadow(0 30px 36px rgba(0,0,0,0.65));">"""),
+         art=f"""<img class="bust" src="{u('rp-bg.webp')}" style="position:absolute; right:0; top:-30px; height:1090px;">
+<div style="position:absolute; inset:0; background: radial-gradient(ellipse 760px 520px at 1780px 480px, rgba(255,200,90,0.28), transparent 70%);"></div>
+<img class="bust" src="{u('rp-expand.webp')}" style="position:absolute; left:1190px; bottom:200px; width:600px; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.6));">
+<img class="bust" src="{u('rp-collect.webp')}" style="position:absolute; left:1730px; bottom:200px; width:600px; filter: drop-shadow(0 24px 30px rgba(0,0,0,0.6));">
+<img class="bust" src="{u('rp-multi.webp')}" style="position:absolute; left:1420px; bottom:180px; width:700px; filter: drop-shadow(0 30px 36px rgba(0,0,0,0.65));">"""),
 ]
 
 
@@ -74,6 +74,7 @@ body {{ margin: 0; }}
 .head {{ position: absolute; left: 116px; top: 652px; font-family: Inter; font-weight: 700; font-size: 50px;
   letter-spacing: 0.005em; color: #FFFFFF; text-shadow: 0 3px 14px rgba(0,0,0,0.7); white-space: nowrap; }}
 .head span {{ color: #F6CD6B; }}
+.bust {{ -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%); }}
 </style></head><body><div class="b">
 {b['art']}
 <div class="fade"></div><div class="glow"></div>
