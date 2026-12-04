@@ -22,3 +22,12 @@ On the studio computer this folder also holds `games/`: full-size source art sup
 ## Publishing
 
 The draft is published from the `gh-pages` branch so it can be opened in a browser and reviewed.
+
+## Preview styles (temporary)
+
+The preview has ten looks, picked with the **Preview style** bar at the top of every page: the original navy site and the nine home page directions from the design canvas (Warm Earth, Neon Glass, Leaf & Clay, Soft Clay, Ultraviolet, Paper Landscape, Dreamscape, Peach & Steel, Lavender Clay).
+
+- The choice is remembered across pages (in the browser's local storage). A link with `?style=<key>` opens the site in that style, for example `index.html?style=warm`. Keys: original, warm, neon, leaf, softclay, ultraviolet, paper, dream, peach, lavender.
+- The home page shows that style's full mockup layout. The other pages keep their layout and take the style's colours, fonts, buttons and cards.
+- `art/styles/<key>.dc.html` are the mockups (copied from the design canvas; Peach & Steel has class names added for its phone layout). `tools/style_themes.py` turns them into home page variants and writes `preview/themes.css`. Phone fixes for the mockups are in `FIXES` there.
+- **Once a style is chosen:** keep that one, then remove the rest: the other entries in `THEMES`, `TOKENS`, `EXTRA` and `FIXES`, the style bar and head script in `build_preview.py`, and the two preview blocks at the end of `preview/site.js`.

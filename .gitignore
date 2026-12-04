@@ -13,3 +13,4 @@ dist/
 
 # Local backups of the old site and DNS
 /backup/
+__pycache__/

@@ -103,3 +103,55 @@
 
   setStopped(stopped);
 })();
+
+// Preview styles: the style bar switches the whole site between the ten looks and remembers the choice.
+// (Remove with the style bar once a style is chosen.)
+(function () {
+  var bar = document.querySelector('.style-bar');
+  if (!bar) return;
+  var select = bar.querySelector('.sb-select');
+  var keys = [];
+  for (var i = 0; i < select.options.length; i++) keys.push(select.options[i].value);
+  function apply(key) {
+    if (keys.indexOf(key) < 0) key = 'original';
+    document.documentElement.setAttribute('data-theme', key);
+    select.value = key;
+    try { localStorage.setItem('kg-style', key); } catch (e) {}
+    var fonts = window.KG_FONTS || {};
+    var link = document.getElementById('theme-font');
+    if (fonts[key]) {
+      if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'theme-font'; document.head.appendChild(link); }
+      if (link.getAttribute('href') !== fonts[key]) link.href = fonts[key];
+    }
+    if (window.history && history.replaceState && /[?&]style=/.test(location.search)) {
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
+  select.value = document.documentElement.getAttribute('data-theme') || 'original';
+  select.addEventListener('change', function () { apply(select.value); });
+  var steps = bar.querySelectorAll('.sb-step');
+  for (var s = 0; s < steps.length; s++) {
+    steps[s].addEventListener('click', function () {
+      var n = keys.indexOf(select.value) + Number(this.getAttribute('data-step'));
+      apply(keys[(n + keys.length) % keys.length]);
+    });
+  }
+})();
+
+// Neon Glass home: the tabs filter the games list.
+(function () {
+  var box = document.querySelector('.home-variant[data-home="neon"]');
+  if (!box) return;
+  var tabs = box.querySelectorAll('.ng-tab');
+  var rows = box.querySelectorAll('.ng-row');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () {
+      var which = this.getAttribute('data-tab');
+      for (var t = 0; t < tabs.length; t++) tabs[t].setAttribute('aria-pressed', tabs[t] === this ? 'true' : 'false');
+      for (var r = 0; r < rows.length; r++) {
+        var live = rows[r].getAttribute('data-live') === 'yes';
+        rows[r].hidden = !(which === 'all' || (which === 'live' ? live : !live));
+      }
+    });
+  }
+})();
