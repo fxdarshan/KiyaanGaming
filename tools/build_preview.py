@@ -48,8 +48,10 @@ GAMES = [
          ('cobra', 'Cobra mask'), ('expand', 'Expand pharaoh'), ('multi', 'Multi pharaoh'),
          ('collect', 'Collect pharaoh'))]},
     # Art exported by tools/export_lost_gold_train.py from the playable prototype.
+    # Playable demo made by tools/make_lost_gold_train_demo.py into preview/demos/lost-gold-train/.
     {'slug': 'lost-gold-train', 'title': 'The Lost Gold Train', 'thumb': LGT + 'tile.webp',
-     'status': 'In development', 'demo': False, 'placeholder': False,
+     'status': 'Playable demo', 'demo': 'demos/lost-gold-train/index.html', 'demo_size': '15 MB',
+     'demo_poster': LGT + 'demo-poster.webp', 'placeholder': False,
      'tagline': 'A Wild West hold-up on a gold train. Power Dynamite wilds carry multipliers up to ×10, '
                 'and in free spins one symbol expands to fill whole reels.',
      'facts': [('Type', 'Video slot'), ('Theme', 'Wild West'), ('Layout', '5 reels, 3 rows, 10 lines'),
@@ -222,7 +224,7 @@ def game_page(game):
     root = '../'
     others = '\n'.join(card(g, root) for g in GAMES if g is not game)
     tag_cls = 'tag live' if game['demo'] else 'tag'
-    demo_btn = f'<a class="btn" href="#demo">{PLAY}Play demo</a>' if game['demo'] else ''
+    demo_btn = f'<a class="btn" href="#demo" data-demo-start>{PLAY}Play demo</a>' if game['demo'] else ''
     enquire_cls = 'arrow-link' if game['demo'] else 'btn'
     enquire_tail = f' {ARROW}' if game['demo'] else ''
     facts = '\n'.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in game.get('facts', DEFAULT_FACTS))
@@ -243,12 +245,19 @@ def game_page(game):
 </div>
 </section>
 """
+    # The demo loads only when asked, so the game page stays light.
     demo = f"""
 <section class="wrap" id="demo" style="padding-bottom: clamp(48px, 5vw, 72px)">
-<div class="section-head"><h2>Demo</h2></div>
-<div class="demo-panel">
-<strong>The playable demo will load here.</strong>
-<span>Free demo. No real money, no wagering.</span>
+<div class="section-head">
+<h2>Demo</h2>
+<a class="arrow-link quiet" href="{root}{game['demo']}" target="_blank" rel="noopener">Open full screen {ARROW}</a>
+</div>
+<div class="demo-frame" data-src="{root}{game['demo']}" data-title="{game['title']} demo">
+<img src="{root}media/{game['demo_poster']}" alt="" loading="lazy">
+<div class="demo-start">
+<button class="btn" type="button" data-demo-start>{PLAY}Play demo</button>
+<span>Free demo. No real money, no wagering. About {game['demo_size']}.</span>
+</div>
 </div>
 </section>
 """ if game['demo'] else ''
@@ -282,7 +291,7 @@ def game_page(game):
 {others}
 </div>
 </div>
-</section>""", root=root, active='games')
+</section>""", root=root, active='games', script=bool(game['demo']))
 
 
 def studio():

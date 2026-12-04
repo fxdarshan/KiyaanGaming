@@ -11,6 +11,7 @@ Work in progress: the new website for Kiyaan Gaming, a slot game studio.
 - `tools/export_new_year_crackers.py` exports the New Year Crackers screens and symbols at web size.
 - `tools/export_3_riches_pharaohs.py` exports the 3 Riches Pharaohs screens and symbols at web size, and the two layers of its lobby tile (the red pharaoh and the game title) into `art/cutouts/`.
 - `tools/export_lost_gold_train.py` takes The Lost Gold Train's art out of its playable prototype (a single HTML file), crops two captured game screens, and writes the screens, symbols and tile layers.
+- `tools/make_lost_gold_train_demo.py` makes the public demo in `preview/demos/lost-gold-train/` from the prototype: demo controls and cheats removed, every spin random, smaller win animations.
 
 - `docs/`: problem statement, architecture, implementation plan and the earlier PRD.
 

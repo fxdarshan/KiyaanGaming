@@ -43,6 +43,9 @@ for name, file in (('screen-base.webp', 'capture-base-game.png'), ('screen-free-
     im = Image.open(src / file).convert('RGB').crop((0, 0, 1920, UI_TOP))
     save(im.resize((1600, round(1600 * UI_TOP / 1920)), Image.LANCZOS), out / name, 80)
 
+# Poster behind the Play demo button: the whole base-game frame, 16:9.
+save(Image.open(src / 'capture-base-game.png').convert('RGB').resize((1280, 720), Image.LANCZOS), out / 'demo-poster.webp', 74)
+
 # Symbols for the gallery.
 SYMBOLS = (('outlaw', 'sym_00_idle'), ('train', 'sym_01_idle'), ('gold', 'sym_02_idle'), ('star', 'sym_03_idle'),
            ('wanted', 'sym_04_idle'), ('wild', 'sym_wild_idle'), ('scatter', 'sym_scatter_idle'),

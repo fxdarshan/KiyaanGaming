@@ -26,3 +26,21 @@
     }
   });
 })();
+
+// Game page: load the playable demo into its frame only when a Play demo button is pressed.
+(function () {
+  var frame = document.querySelector('.demo-frame');
+  if (!frame) return;
+  function start() {
+    if (frame.querySelector('iframe')) return;
+    var game = document.createElement('iframe');
+    game.src = frame.getAttribute('data-src');
+    game.title = frame.getAttribute('data-title');
+    game.allow = 'autoplay; fullscreen';
+    frame.appendChild(game);
+    frame.classList.add('playing');
+    game.focus();
+  }
+  var buttons = document.querySelectorAll('[data-demo-start]');
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', start);
+})();
