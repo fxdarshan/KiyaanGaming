@@ -1,17 +1,23 @@
 """Preview styles for the Kiyaan Gaming site: one site, ten looks, picked with the style bar.
 
-Used by tools/build_preview.py. Every style shares the same simple pages (the home page is the banner
-slideshow, the games, a short studio note and the enquiry box); each style changes the colours, fonts,
-buttons, cards, banner frame and backgrounds, keeping the signature look of its design-canvas mockup.
-It writes preview/themes.css and gives the style bar and the small script in each page's head that
-applies the saved style before the page paints.
+Used by tools/build_preview.py. It
+- turns each design mockup in art/styles/<key>.dc.html (exported from the design canvas) into a home page
+  variant: its styles are scoped to that variant, its ids renamed, its pictures pointed at preview/media,
+  and every placeholder link pointed at a real page or demo;
+- writes preview/themes.css: the colours, fonts, buttons and cards each style gives every other page,
+  plus the scoped styles of the home variants;
+- gives the style bar and the small script in each page's head that applies the saved style before the
+  page paints (so there is no flash of the wrong style).
 
 The choice is kept in localStorage ('kg-style'); a link with ?style=<key> opens the site in that style.
-Once a style is chosen, keep its rules, delete the others, and remove the style bar and head script in
-build_preview.py and the style-bar block at the end of preview/site.js.
+Once a style is chosen, delete the others here, and the style bar and head script in build_preview.py.
 """
 import json
 import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / 'art' / 'styles'
 
 G = 'https://fonts.googleapis.com/css2?family='
 THEMES = [
@@ -27,6 +33,182 @@ THEMES = [
     dict(key='lavender', label='9 · Lavender Clay', font=G + 'Nunito:wght@500;600;700;800;900&display=swap'),
 ]
 KEYS = [t['key'] for t in THEMES]
+
+# Picture uploads on the design canvas -> files on the site (paths under preview/).
+BLOBS = {
+    'c269d1557c41b5dbe816d6ff1901cb8f': 'media/brand/kiyaan-gaming-logo-320.webp',
+    '021f71202dfc7553454f282b33cdf747': 'media/home/pig.webp',
+    '9f2d3dd54c3d9793219ae8b86aeceab9': 'media/home/outlaw.webp',
+    '5f39bc9c154bf0622af965e060b15f3a': 'media/home/santa.webp',
+    'b63eb588ebc51344c9bfdb836b4852c0': 'media/home/pharaoh.webp',
+    'cd5ffb4df2eff9a805b4bcf2ff3d07a6': 'media/home/lgt-keyart.webp',
+    '1020248900b39d481b9b430456faa89b': 'media/lost-gold-train/screen-free-spins.webp',
+    '46c6adfd5370a6caf21c26dabd779f75': 'media/new-year-crackers/screen-base.webp',
+    '0cbd4e1d7a736bf2a294a3030bae7c09': 'media/x-mas-dolls/screen-free-spins.webp',
+    '52987c59a727ac5871a45cc47664e631': 'media/3-riches-pharaohs/screen-base.webp',
+    'd95d25edf2916a231fb4a4871102d418': 'media/new-year-crackers/tile.webp',
+    'df9d528b1a64b3a7af2baccbd60e217d': 'media/lost-gold-train/tile.webp',
+    '16b09a85b73f4390ed5675054703da94': 'media/x-mas-dolls/tile.webp',
+    '346e0dcd0e8899b4c60bdf8215c50b22': 'media/3-riches-pharaohs/tile.webp',
+}
+
+# Game names as they appear in the mockups -> game page slug. Longest names first.
+GAME_NAMES = [('3 Riches Pharaohs', '3-riches-pharaohs'), ('The Lost Gold Train', 'lost-gold-train'),
+              ('New Year Crackers', 'new-year-crackers'), ('Lost Gold Train', 'lost-gold-train'),
+              ('X-mas Dolls', 'x-mas-dolls'), ('Gold Train', 'lost-gold-train'), ('Pharaohs', '3-riches-pharaohs'),
+              ('Fortune Pig', 'new-year-crackers'), ('Outlaw', 'lost-gold-train'), ('Santa doll', 'x-mas-dolls'),
+              ('Crackers', 'new-year-crackers')]
+DEMOS = {'new-year-crackers', 'lost-gold-train', 'x-mas-dolls'}
+
+
+def find_game(text):
+    best = None
+    for name, slug in GAME_NAMES:
+        i = text.rfind(name)
+        if i >= 0 and (best is None or i > best[0]):
+            best = (i, slug)
+    return best[1] if best else None
+
+
+def link_for(tag, inner, before):
+    """Where a placeholder link in a mockup should go, from its words (and, for Play demo, the nearest game)."""
+    words = re.sub(r'<[^>]+>', ' ', inner)
+    attrs = ' '.join(re.findall(r'(?:aria-label|alt)="([^"]*)"', tag + inner))
+    text = f'{words} {attrs}'
+    low = ' '.join(text.lower().split())
+    game = find_game(text)
+    if re.search(r'\bplay\b(?: [a-z0-9-]+){0,5} demo\b', low) and 'playable demos' not in low:
+        slug = game or find_game(re.sub(r'<[^>]+>', ' ', before[-2500:])) or 'new-year-crackers'
+        return f'games/{slug}.html#demo' if slug in DEMOS else f'games/{slug}.html'
+    if game:
+        return f'games/{game}.html'
+    for keys, href in ((('enquire', 'contact', 'get in touch', 'interested'), 'contact.html'),
+                       (('studio',), 'studio.html'), (('privacy',), 'privacy.html'),
+                       (('games', 'see all', 'view all', 'details', 'playable demos', 'release'), 'games.html'),
+                       (('home', 'kiyaan gaming'), 'index.html')):
+        if any(k in low for k in keys):
+            return href
+    return 'games.html'
+
+
+def scope_css(css, key):
+    """Prefix every rule of a mockup's <style> with its variant, so the ten looks cannot clash."""
+    out = []
+    pre = f'.home-variant[data-home="{key}"]'
+    for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        sel = sel.strip()
+        if sel == 'body':
+            continue
+        sels = ', '.join(f'{pre} {s.strip()}' for s in sel.split(','))
+        out.append(f'{sels}{{{body}}}')
+    return '\n'.join(out)
+
+
+
+# Fixes on top of the mockups, mostly for phones (the mockups were drawn at desktop width).
+# '&' stands for the variant. !important beats the mockups' inline styles.
+FIXES = {
+    'warm': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+@media (max-width: 760px){
+& img[alt^="The Fortune Pig"]{position:relative !important;right:auto !important;display:block;height:300px !important;margin:-30px auto 0}
+& h1{font-size:64px !important}
+& .swatch{flex-wrap:wrap;padding:22px !important}
+& .swatch div[style*="repeat(3"]{grid-template-columns:1fr 1fr !important}
+& .swatch img{width:72px !important;height:96px !important}
+& .swatch div[style*="font-size: 34px"]{font-size:26px !important}
+}""",
+    'neon': """
+@media (max-width: 760px){
+& section[id$="games"]{padding-left:0 !important}
+& .slab{transform:none !important}
+& .glass[style*="margin-left"]{margin-left:0 !important}
+}""",
+    'dream': """
+& h1 .lav{filter:drop-shadow(0 3px 10px rgba(40,10,80,.6))}
+@media (max-width: 760px){
+& .cube, & span[style*="Caveat"], & img[alt^="The Fortune Pig"]{display:none !important}
+}""",
+    'peach': """
+@media (max-width: 760px){
+& .ps-block{height:auto !important;padding:104px 24px 96px;display:flex;flex-direction:column;gap:18px}
+& .ps-text{position:static !important;left:auto !important;right:auto !important;align-items:flex-start !important;text-align:left !important}
+& .ps-text h1, & .ps-text h2{font-size:64px !important}
+& .ps-art{position:static !important;height:240px !important;align-self:center}
+& .ps-card{height:auto !important;min-height:260px;padding:28px 28px 110px}
+& .ps-card-title{position:static !important;display:block;font-size:56px !important}
+& .ps-card-art{height:150px !important;width:auto !important;right:12px !important;opacity:.95}
+}""",
+    'softclay': "@media (max-width: 760px){& aside{order:2}}",
+    'lavender': "@media (max-width: 760px){& aside{order:2}}",
+    'paper': "@media (max-width: 760px){& aside{order:2}}",
+}
+
+
+NEON_GAMES = [
+    ('New Year Crackers', 'Chinese New Year · 5 × 3, 10 lines', 'new-year-crackers', '#4C8DFF', True),
+    ('The Lost Gold Train', 'Wild West · 5 × 3, 10 lines', 'lost-gold-train', '#FF9A3C', True),
+    ('X-mas Dolls', 'Christmas · 5 × 3, 17 lines', 'x-mas-dolls', '#FF4FC8', True),
+    ('3 Riches Pharaohs', 'Ancient Egypt · 4 jackpots', '3-riches-pharaohs', '#8E6BFF', False),
+]
+NEON_CSS = """
+.ng-tab{position:relative;font:inherit;font-weight:600;font-size:16px;color:#FFFFFF;cursor:pointer;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.28)}
+.ng-tab[aria-pressed="true"]{background:rgba(20,22,28,0.55);border-color:rgba(255,255,255,0.4);box-shadow:inset 0 1px 0 rgba(255,255,255,0.25)}
+.ng-tab .ng-bar{display:none;position:absolute;left:18px;right:18px;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,#B06BFF,#FF9A3C)}
+.ng-tab[aria-pressed="true"] .ng-bar{display:block}
+.ng-row[hidden]{display:none !important}
+"""
+
+
+def neon_static(html):
+    """Neon Glass's tabs and game rows were canvas templates: write them out as plain HTML (site.js filters)."""
+    tabs = ''.join(
+        f'<button type="button" class="ng-tab" data-tab="{k}" aria-pressed="{"true" if k == "all" else "false"}">{label}'
+        f'<span aria-hidden="true" class="ng-bar"></span></button>'
+        for k, label in (('all', 'All'), ('live', 'Playable'), ('dev', 'In development')))
+    rows = ''.join(
+        f'<a class="ng-row" data-live="{"yes" if live else "no"}" href="games/{slug}.html" style="display: flex; align-items: center; gap: 18px; padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,0.14); text-decoration: none">'
+        f'<span style="position: relative; flex: none; width: 58px; height: 58px; border-radius: 16px; overflow: hidden; border: 2px solid {ring}; box-shadow: 0 6px 14px rgba(0,0,0,0.35), 0 0 16px {ring}66">'
+        f'<img src="media/{slug}/tile.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: top">'
+        f'<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 45%)"></span></span>'
+        f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; font-size: 18px">{name}</span>'
+        f'<span style="font-size: 14px; color: #D2D5DC">{info}</span></span>'
+        f'<span role="img" aria-label="{"Playable demo" if live else "In development"}" style="flex: none; width: 18px; height: 18px; border-radius: 50%; '
+        + ('background: #2BD46B; box-shadow: 0 0 0 4px rgba(43,212,107,0.22), 0 0 14px #2BD46B' if live else 'border: 2px solid rgba(255,255,255,0.4)')
+        + '"></span></a>'
+        for name, info, slug, ring, live in NEON_GAMES)
+    html = re.sub(r'<sc-for list="\{\{ tabs \}\}".*?</sc-for>', tabs, html, flags=re.S)
+    html = re.sub(r'<sc-for list="\{\{ games \}\}".*?</sc-for>', rows, html, flags=re.S)
+    html = html.replace('role="tablist" aria-label="Filter games"', 'role="group" aria-label="Filter games"')
+    assert '{{' not in html and '<sc-' not in html, 'template left in neon'
+    return html
+
+
+def convert(key):
+    src = (SRC / f'{key}.dc.html').read_text(encoding='utf-8')
+    css = re.search(r'<helmet>.*?<style>(.*?)</style>', src, re.S).group(1)
+    body = re.search(r'</helmet>(.*)</x-dc>', src, re.S).group(1).strip()
+    if key == 'neon':
+        body = neon_static(body)
+        css += NEON_CSS
+    # Pictures.
+    body = re.sub(r'/_blob/([0-9a-f]{32})', lambda m: BLOBS[m.group(1)], body)
+    assert '/_blob/' not in body, key
+    body = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" decoding="async" ', body)
+    # Ids, so the variants never clash with each other or the page.
+    for i in sorted(set(re.findall(r'\bid="([^"]+)"', body)), key=len, reverse=True):
+        body = body.replace(f'id="{i}"', f'id="{key}-{i}"').replace(f'url(#{i})', f'url(#{key}-{i})')
+    # Links: every placeholder link gets a real page, found from its words.
+    out, pos = [], 0
+    for m in re.finditer(r'<a\b([^>]*)>(.*?)</a>', body, re.S):
+        tag, inner = m.group(1), m.group(2)
+        href = re.search(r'href="([^"]*)"', tag).group(1)
+        if href.startswith('#') or href == '':
+            tag = tag.replace(f'href="{href}"', f'href="{link_for(tag, inner, body[:m.start()])}"')
+        out.append(body[pos:m.start()] + f'<a{tag}>{inner}</a>')
+        pos = m.end()
+    body = ''.join(out) + body[pos:]
+    return body, scope_css(css, key)
 
 
 def head_script(root):
@@ -51,6 +233,16 @@ def style_bar():
             f'</div>')
 
 
+def home_variants():
+    """HTML of the nine home variants (shown one at a time by themes.css), and their scoped CSS."""
+    html, css = [], []
+    for t in THEMES[1:]:
+        body, scoped = convert(t['key'])
+        html.append(f'<div class="home-variant" data-home="{t["key"]}">\n{body}\n</div>')
+        fix = FIXES.get(t['key'], '').replace('&', f'.home-variant[data-home="{t["key"]}"]')
+        css.append(f'/* {t["label"]} home */\n{scoped}\n{fix}')
+    return '\n'.join(html), '\n'.join(css)
+
 
 # Each style for the rest of the site: colours and fonts (the stylesheet's tokens) and a few component rules.
 TOKENS = {
@@ -65,229 +257,97 @@ TOKENS = {
     'lavender': dict(bg='#CBBDEB', surface='#FFF9F6', surface2='#F6EDEE', line='#E8DDF0', line2='#D9CBEF', line3='#B7A6E0', text='#2E2A4F', text2='#4A4570', muted='#5A5078', accent='#6A4FD0', accent_hover='#5A3FC0', on_accent='#FFFFFF', head='Nunito, system-ui, sans-serif', body='Nunito, system-ui, sans-serif'),
 }
 
-# FULL makes a section's background reach the screen edges (a border-image outset), whatever the page width.
-FULL = 'border-image:{} fill 0//0 100vmax'
-
-SVG_HILLS = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E"
-             "%3Cpath d='M0 50 C240 10 420 80 640 45 C860 10 1060 70 1440 30 L1440 120 L0 120Z' fill='%239CC3AC'/%3E"
-             "%3Cpath d='M0 80 C260 40 480 110 720 75 C960 40 1180 100 1440 65 L1440 120 L0 120Z' fill='%232F6B67'/%3E"
-             "%3Cpath d='M0 105 C300 80 560 120 800 100 C1040 80 1250 115 1440 98 L1440 120 L0 120Z' fill='%23F3E6D3'/%3E%3C/svg%3E\")")
-SVG_WAVES = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E"
-             "%3Cpath d='M0 30 C260 0 480 60 720 30 C960 0 1180 55 1440 25 L1440 70 L0 70Z' fill='%23E6D3B5'/%3E"
-             "%3Cpath d='M0 50 C300 25 560 70 800 48 C1040 28 1250 66 1440 46 L1440 70 L0 70Z' fill='%231E4D4A'/%3E%3C/svg%3E\")")
-
-CARDS = '.game-card .name,.game-card .status,.game-card .status.live{color:inherit}\n.game-card .status{opacity:.85}\n.game-card img{border:0;border-radius:12px}\n'
-
 EXTRA = {
-    'warm': CARDS + f"""
-body{{overflow-x:clip}}
-.site-header{{background:#0B6466;border-bottom:0;color:#F2E6D6}}
-.nav a{{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.06em;font-size:17px}}
-@media (max-width:640px){{.nav a{{font-size:15px;letter-spacing:.03em}}}}
-.nav a:hover,.nav a[aria-current="page"]{{color:#DFAF34}}
-h1,h2{{text-transform:uppercase;letter-spacing:0}}
-.page-head{{max-width:none;padding:56px max(24px,calc(50% - 568px));background:#0B6466;color:#F2E6D6}}
-.page-head h1{{color:#DFAF34;font-size:clamp(44px,7vw,96px);line-height:.92}}
-.page-head .lede{{color:#F2E6D6}}
-.btn{{background:#DFAF34;color:#0F3D3A;border-radius:999px;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.06em;font-size:18px}}
-.btn:hover{{background:#F4B13B}}
-body.home .hero{{padding-bottom:30px;{FULL.format('linear-gradient(#0B6466,#0B6466)')}}}
-.hero-banner{{border:0;border-radius:24px}}
-.hero-arrow{{background:#DFAF34;color:#0F3D3A;border:0}}
-.hero-arrow:hover{{background:#F4B13B;color:#0F3D3A}}
-.hero-nav .dot{{background:rgba(242,230,214,.35)}}
-.hero-nav .dot[aria-current="true"]{{background:#DFAF34}}
-.hero-pause{{color:#F2E6D6;border-color:rgba(242,230,214,.4)}}
-body.home #games{{{FULL.format('linear-gradient(162deg,#B7C2A6 0 45%,#E0745E 45% 100%)')}}}
-body.home #games .section-head h2{{color:#0F3D3A;font-size:clamp(40px,5vw,64px)}}
-body.home #games .arrow-link{{color:#0F3D3A}}
-.game-card{{padding:10px 10px 12px;border-radius:20px;background:#0F3D3A;color:#FFFFFF;box-shadow:0 14px 26px rgba(40,30,20,.24)}}
-.game-card:nth-child(4n+2){{background:#F4B13B;color:#0F3D3A}}
-.game-card:nth-child(4n+3){{background:#C4563F;color:#FFFFFF}}
-.game-card:nth-child(4n+4){{background:#F2E6D6;color:#0F3D3A}}
-.band{{background:#DFAF34;border:0}}
-.band h2{{color:#0B6466;font-size:clamp(40px,5vw,64px);line-height:.95}}
-.band p,.band .arrow-link{{color:#0F3D3A}}
-.cta-box{{background:#0B6466;border:0;border-radius:26px}}
-.cta-box h2{{color:#DFAF34}}
-.cta-box p{{color:#F2E6D6}}
-.site-footer{{background:#0F3D3A;color:#C9D8D2;border-top:0}}
-.site-footer p,.site-footer .footer-nav a{{color:inherit}}
+    'warm': """
+.site-header{background:#0B6466;border-bottom:0;color:#F2E6D6}
+.nav a{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.06em;font-size:17px}
+.nav a:hover,.nav a[aria-current="page"]{color:#DFAF34}
+h1,h2{text-transform:uppercase;letter-spacing:0}
+.page-head{background:#0B6466;color:#F2E6D6;max-width:none;padding:56px max(24px,calc(50% - 576px))}
+.page-head h1{color:#DFAF34;font-size:clamp(56px,7vw,96px);line-height:.92}
+.page-head .lede{color:#F2E6D6}
+.btn{background:#DFAF34;color:#0F3D3A;border-radius:999px;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.06em;font-size:18px}
+.btn:hover{background:#F4B13B}
+.game-card{border-radius:22px;overflow:hidden;box-shadow:0 14px 28px rgba(40,30,20,.18)}
+.site-footer{background:#0F3D3A;color:#C9D8D2;border-top:0}
 """,
-    'neon': CARDS + """
-body{background:radial-gradient(900px 500px at 0% 30%,rgba(255,61,127,.16),transparent 70%),radial-gradient(800px 600px at 100% 10%,rgba(90,60,180,.22),transparent 70%),#0C0D11}
+    'neon': """
+body{background-color:var(--bg);background:radial-gradient(900px 500px at 0% 30%,rgba(255,61,127,.16),transparent 70%),radial-gradient(800px 600px at 100% 10%,rgba(90,60,180,.22),transparent 70%),#0C0D11}
 .site-header{background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.1)}
 .btn{background:radial-gradient(120% 140% at 50% 0%,#E8664F,#C9301C 70%);color:#FFFFFF;border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 #8E2414,0 10px 24px rgba(255,80,50,.45)}
 .btn:hover{background:radial-gradient(120% 140% at 50% 0%,#F07A64,#D33A25 70%)}
-.hero-banner{border:1px solid rgba(255,255,255,.18);border-left:3px solid #FF3D8B;border-radius:22px;box-shadow:-10px 0 34px rgba(255,61,139,.35),0 30px 60px rgba(0,0,0,.6)}
-.hero-arrow{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#FFFFFF;backdrop-filter:blur(10px)}
-.hero-arrow:hover{background:rgba(255,255,255,.16);color:#FFFFFF;border-color:#FF6B57}
-.hero-nav .dot[aria-current="true"]{background:#FF6B57}
-.game-card{position:relative;padding:10px 10px 12px;border-radius:18px;background:linear-gradient(165deg,rgba(190,196,206,.16),rgba(120,126,138,.06));border:1px solid rgba(255,255,255,.18)}
-.game-card::before{content:"";position:absolute;left:-2px;top:24px;width:4px;height:34px;border-radius:4px;background:#FF9A3C;box-shadow:0 0 14px #FF9A3C}
-.game-card:nth-child(4n+2)::before{background:#3CE0FF;box-shadow:0 0 14px #3CE0FF}
-.game-card:nth-child(4n+3)::before{background:#B06BFF;box-shadow:0 0 14px #B06BFF}
-.game-card:nth-child(4n+4)::before{background:#FF3D8B;box-shadow:0 0 14px #FF3D8B}
-.band{background:transparent;border:0}
-.band .split{margin-block:24px;padding:clamp(28px,4vw,48px);border-radius:24px;background:linear-gradient(165deg,rgba(190,196,206,.12),rgba(120,126,138,.05));border:1px solid rgba(255,255,255,.16)}
-.cta-box,.demo-panel,.contact-grid aside{border-radius:24px;background:linear-gradient(165deg,rgba(190,196,206,.12),rgba(120,126,138,.05));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 0 rgba(255,61,139,.5)}
+.game-card,.demo-panel,.cta-box,.contact-grid aside{border-radius:22px;background:linear-gradient(165deg,rgba(190,196,206,.12),rgba(120,126,138,.06));border:1px solid rgba(255,255,255,.18)}
+.game-card{overflow:hidden}
 """,
-    'leaf': CARDS + f"""
-body{{overflow-x:clip}}
-.site-header{{background:#2F6B5A;border-bottom:0}}
-.btn{{background:linear-gradient(180deg,#F2D2AE,#DDB088);color:#3A2416;border-radius:999px;box-shadow:0 8px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.6)}}
-.btn:hover{{background:linear-gradient(180deg,#F7DDBE,#E4BC96)}}
-body.home .hero{{padding-bottom:30px;{FULL.format('linear-gradient(100deg,#2F6B5A 0 60%,#6E4632 60%)')}}}
-.hero-banner{{border:0;border-radius:24px;box-shadow:0 24px 50px rgba(0,0,0,.35)}}
-.hero-arrow{{background:#F2D2AE;color:#3A2416;border:0}}
-.hero-arrow:hover{{background:#FFE6C8;color:#3A2416}}
-.hero-nav .dot[aria-current="true"]{{background:#F2D2AE}}
-.game-card{{padding:10px 10px 12px;border-radius:20px;background:#93B77C;color:#1B3A2A;box-shadow:0 16px 28px rgba(0,0,0,.22)}}
-.game-card:nth-child(4n+2){{background:#6E4632;color:#F7EADB}}
-.game-card:nth-child(4n+3){{background:#C9946A;color:#2A1A10}}
-.game-card:nth-child(4n+4){{background:#5B3826;color:#F7EADB}}
-.band{{background:#24574D;border:0}}
-.cta-box{{background:#E6CBA8;border:0;border-radius:26px}}
-.cta-box h2,.cta-box p{{color:#3A2416}}
-.cta-box .btn{{background:#6E4632;color:#F7EADB}}
-.site-footer{{background:#1F4A35;border-top:0;color:#CFE0D8}}
-.site-footer p,.site-footer .footer-nav a{{color:inherit}}
+    'leaf': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+.site-footer{color:#CFE0D8}
+.site-header{background:#2F6B5A;border-bottom:0}
+.btn{background:linear-gradient(180deg,#F2D2AE,#DDB088);color:#3A2416;border-radius:999px;box-shadow:0 8px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn:hover{background:linear-gradient(180deg,#F7DDBE,#E4BC96)}
+.game-card{border-radius:24px;overflow:hidden;box-shadow:0 18px 30px rgba(0,0,0,.22)}
+.site-footer{background:#1F4A35;border-top:0}
 """,
-    'softclay': CARDS + """
-body{background:linear-gradient(160deg,#B4C2D0,#93A6BA)}
+    'softclay': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+body{background-color:var(--bg);background:linear-gradient(160deg,#B4C2D0,#93A6BA)}
 .site-header{background:linear-gradient(180deg,#344D68,#2A4058);border-bottom:0;color:#EEF3F8;box-shadow:0 10px 24px rgba(30,48,66,.25)}
 .nav a:hover,.nav a[aria-current="page"]{color:#9FE0E2}
 .btn{background:linear-gradient(180deg,#4E9CA2,#2F7178);color:#FFFFFF;border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,40,45,.25),0 8px 16px rgba(30,70,80,.35)}
-.hero-banner{border:10px solid #D5DFE9;border-radius:32px;box-shadow:inset 0 2px 0 #FFFFFF,0 18px 36px rgba(30,48,66,.3)}
-.hero-arrow{background:linear-gradient(180deg,#F2F6FA,#CBD7E2);color:#2F7178;border:0;box-shadow:inset 0 2px 0 #FFFFFF,0 8px 16px rgba(30,48,66,.3)}
-.hero-arrow:hover{color:#1F3042;background:#FFFFFF}
-.hero-nav .dot[aria-current="true"]{background:#2F7178}
-.game-card{padding:10px 10px 12px;border-radius:22px;background:#A7D9D3;color:#1F3042;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 8px rgba(30,50,70,.14),0 10px 20px rgba(30,48,66,.24)}
-.game-card:nth-child(4n+2){background:#D9E3EC}
-.game-card:nth-child(4n+3){background:#E6F0F7}
-.game-card:nth-child(4n+4){background:#B3B2D9}
-.band{background:transparent;border:0}
-.band .split,.cta-box,.demo-panel,.contact-grid aside{border-radius:26px;background:linear-gradient(165deg,#E2EAF2,#C4D1DE);border:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -4px 8px rgba(30,50,70,.12),0 12px 24px rgba(30,48,66,.24)}
-.band .split{margin-block:24px;padding:clamp(28px,4vw,48px)}
+.game-card,.demo-panel,.cta-box,.contact-grid aside,.field input,.field select,.field textarea{border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 8px rgba(30,50,70,.14),0 10px 20px rgba(30,48,66,.24)}
+.game-card{overflow:hidden}
 .site-footer{background:#2A4058;color:#D3DEE8;border-top:0}
-.site-footer p,.site-footer .footer-nav a{color:inherit}
 """,
-    'ultraviolet': CARDS + """
-body{background:linear-gradient(135deg,#4B2BB8 0%,#7A2FB8 28%,#3A2A9C 55%,#1F3F9E 75%,#139CA0 100%)}
+    'ultraviolet': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+.site-footer{color:#E6DDFA}
+body{background-color:var(--bg);background:linear-gradient(135deg,#4B2BB8 0%,#7A2FB8 28%,#3A2A9C 55%,#1F3F9E 75%,#139CA0 100%)}
 .site-header{background:linear-gradient(155deg,#6B40C2,#2C1B70);border-bottom:0;box-shadow:0 8px 0 #1B103F,0 24px 40px rgba(10,2,38,.5)}
 .btn{background:linear-gradient(90deg,#B23FB8,#6A3FD0);color:#FFFFFF;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.38),0 10px 16px rgba(10,2,38,.4)}
-.hero-banner{border:0;border-radius:26px;box-shadow:2px 2px 0 #2A1868,4px 4px 0 #251558,6px 6px 0 #21134D,8px 8px 0 #1D1143,10px 10px 0 #170E37,36px 50px 60px rgba(10,2,38,.6)}
-.hero-arrow{background:#FFFFFF;color:#4A2BA8;border:0;box-shadow:0 4px 0 rgba(0,0,0,.38),0 10px 16px rgba(10,2,38,.4)}
-.hero-arrow:hover{background:#F2E9FF;color:#4A2BA8}
-.hero-nav .dot[aria-current="true"]{background:#F2C6FF}
-.game-card{padding:10px 10px 12px;border-radius:20px;background:linear-gradient(155deg,#6B40C2,#2C1B70);color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),3px 3px 0 #21134D,6px 6px 0 #170E37,18px 24px 34px rgba(10,2,38,.5)}
-.band{background:transparent;border:0}
-.band .split,.cta-box,.demo-panel,.contact-grid aside{border-radius:26px;background:linear-gradient(155deg,#6B40C2,#2C1B70);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),4px 4px 0 #21134D,8px 8px 0 #170E37,30px 40px 50px rgba(10,2,38,.5)}
-.band .split{margin-block:24px;padding:clamp(28px,4vw,48px)}
+.game-card,.demo-panel,.cta-box,.contact-grid aside{border-radius:24px;background:linear-gradient(155deg,#6B40C2,#2C1B70);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),6px 6px 0 #1F1248,24px 30px 44px rgba(10,2,38,.5)}
+.game-card{overflow:hidden}
 .site-footer{background:rgba(20,10,60,.55);border-top:0}
 """,
-    'paper': CARDS + f"""
-body{{overflow-x:clip;background:linear-gradient(180deg,#F3A77C 0,#F8D2A6 300px,#F3E6D3 620px)}}
-.site-header{{background:#1E4D4A;border-bottom:0;color:#EAF1EE}}
-.nav a:hover,.nav a[aria-current="page"]{{color:#FBE29C}}
-.btn{{background:#1E4D4A;color:#FFFFFF;border-radius:999px}}
-.btn:hover{{background:#2A6A65}}
-body.home .hero{{position:relative;padding-bottom:120px}}
-body.home .hero::after{{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:100vw;height:150px;transform:translateX(-50%);background:{SVG_HILLS} bottom/100% 100% no-repeat}}
-.hero-banner{{border:0;border-radius:22px;box-shadow:0 26px 50px rgba(60,40,30,.3)}}
-.hero-arrow{{background:#FBF7F0;color:#1E4D4A;border:0;box-shadow:0 8px 18px rgba(60,40,30,.25)}}
-.hero-arrow:hover{{background:#FFFFFF;color:#1E4D4A}}
-.hero-nav .dot[aria-current="true"]{{background:#1E4D4A}}
-.game-card{{padding:10px 10px 12px;border-radius:18px;background:#FBF7F0;border:1px solid #EADFCF;box-shadow:0 14px 28px rgba(60,40,30,.16)}}
-.band{{background:#1E4D4A;color:#EAF1EE;border:0;--accent:#FBE29C;--text:#EAF1EE;--text-2:#D6E4DF;--muted:#C4D6D0;--line:#3A6A66}}
-.band h2{{color:#FBE29C}}
-.band p,.band .arrow-link{{color:#EAF1EE}}
-.cta-box,.demo-panel,.contact-grid aside{{border-radius:20px;background:#FBF7F0;border:1px solid #EADFCF;box-shadow:0 18px 36px rgba(60,40,30,.16)}}
-.site-footer{{position:relative;background:#1E4D4A;color:#D6E4DF;border-top:0;margin-top:70px}}
-.site-footer::before{{content:"";position:absolute;left:0;right:0;top:-69px;height:70px;background:{SVG_WAVES} bottom/100% 100% no-repeat}}
-.site-footer p,.site-footer .footer-nav a{{color:inherit}}
+    'paper': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+body{background-color:var(--bg);background:linear-gradient(180deg,#F3A77C 0,#F8D2A6 260px,#F3E6D3 520px)}
+.site-header{background:#1E4D4A;border-bottom:0;color:#EAF1EE}
+.nav a:hover,.nav a[aria-current="page"]{color:#FBE29C}
+.btn{background:#1E4D4A;color:#FFFFFF;border-radius:999px}
+.btn:hover{background:#2A6A65}
+.game-card,.demo-panel,.cta-box,.contact-grid aside{border-radius:18px;background:#FBF7F0;border:1px solid #EADFCF;box-shadow:0 18px 36px rgba(60,40,30,.16)}
+.game-card{overflow:hidden}
+.site-footer{background:#1E4D4A;color:#D6E4DF;border-top:0}
 """,
-    'dream': CARDS + f"""
-body{{overflow-x:clip;background:radial-gradient(900px 600px at 80% 0%,#5B3FA8,transparent 70%),linear-gradient(180deg,#24173F,#150F2A 60%,#1C1236)}}
-.site-header{{background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.16)}}
-.btn{{background:#FFFFFF;color:#1F1440;border-radius:999px;box-shadow:0 10px 24px rgba(10,4,40,.35)}}
-.btn:hover{{background:#EDE3FF}}
-body.home .hero{{position:relative;padding-bottom:40px;{FULL.format('linear-gradient(180deg,#5B3FA8 0%,#9C5CC4 45%,#E68A93 80%,#3A2A6A 100%)')}}}
-.hero-banner{{border:1px solid rgba(255,255,255,.3);border-radius:26px;box-shadow:0 0 40px rgba(190,140,255,.45),0 30px 60px rgba(20,8,50,.5)}}
-.hero-arrow{{background:#FFFFFF;color:#1F1440;border:0;box-shadow:0 10px 24px rgba(10,4,40,.35)}}
-.hero-arrow:hover{{background:#EDE3FF;color:#1F1440}}
-.hero-nav .dot{{background:rgba(255,255,255,.4)}}
-.hero-nav .dot[aria-current="true"]{{background:#FFFFFF}}
-.hero-pause{{color:#FFFFFF;border-color:rgba(255,255,255,.5)}}
-.game-card{{padding:10px 10px 12px;border-radius:20px;background:linear-gradient(160deg,rgba(150,100,230,.35),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(8,2,30,.45)}}
-.band{{background:transparent;border:0}}
-.band .split,.cta-box,.demo-panel,.contact-grid aside{{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(8,2,30,.45)}}
-.band .split{{margin-block:24px;padding:clamp(28px,4vw,48px)}}
+    'dream': """
+body{background-color:var(--bg);background:radial-gradient(900px 600px at 80% 0%,#5B3FA8,transparent 70%),linear-gradient(180deg,#24173F,#150F2A 60%,#1C1236)}
+.site-header{background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.16)}
+.btn{background:#FFFFFF;color:#1F1440;border-radius:999px;box-shadow:0 10px 24px rgba(10,4,40,.35)}
+.btn:hover{background:#EDE3FF}
+.game-card,.demo-panel,.cta-box,.contact-grid aside{border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(8,2,30,.45)}
+.game-card{overflow:hidden}
 """,
-    'peach': CARDS + """
+    'peach': """
 h1,h2{font-weight:400;letter-spacing:.01em}
-.page-head h1{font-size:clamp(48px,8vw,110px);line-height:.9}
-.section-head h2,.split h2,.cta-box h2{font-size:clamp(40px,5vw,64px);line-height:.95}
-@media (max-width:640px){.split h2,.cta-box h2{font-size:34px}}
+.page-head h1{font-size:clamp(64px,8vw,110px);line-height:.9}
 .site-header{border-bottom:1.5px solid #3F5A62}
 .btn{background:#3F5A62;color:#EADFC8;border-radius:999px}
 .btn:hover{background:#2B3E44}
-.hero-banner{border:1.5px solid #3F5A62;border-radius:28px}
-.hero-arrow{background:#FE8254;color:#2B3E44;border:1.5px solid #3F5A62}
-.hero-arrow:hover{background:#FF9B74;color:#2B3E44;border-color:#3F5A62}
-.hero-nav .dot[aria-current="true"]{background:#FE8254}
-.game-card{padding:10px 10px 12px;border-radius:24px;background:#FE8254;color:#2B3E44;border:1.5px solid #3F5A62}
-.game-card:nth-child(even){background:#3F5A62;color:#EADFC8}
-.band{background:transparent;border:0;text-align:left}
-.cta-box,.demo-panel,.contact-grid aside{border-radius:28px;border:1.5px solid #3F5A62;background:transparent}
+.game-card,.demo-panel,.cta-box,.contact-grid aside{border-radius:28px;border:1.5px solid #3F5A62;background:#F3EBDA}
+.game-card{overflow:hidden}
 .site-footer{border-top:1.5px solid #3F5A62}
 """,
-    'lavender': CARDS + """
-body{background:linear-gradient(160deg,#D8CCF2,#C0AEE8)}
+    'lavender': """
+.site-footer p,.site-footer .footer-nav a{color:inherit}
+body{background-color:var(--bg);background:linear-gradient(160deg,#D8CCF2,#C0AEE8)}
 .site-header{background:linear-gradient(180deg,#A897EC,#8C77DD);border-bottom:0;color:#FFFFFF;box-shadow:0 10px 24px rgba(110,80,150,.25)}
 .nav a:hover,.nav a[aria-current="page"]{color:#FFF1A8}
 .btn{background:linear-gradient(180deg,#9F86F2,#7457D6);color:#FFFFFF;border-radius:999px;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(50,20,120,.25),0 8px 16px rgba(100,70,200,.35)}
-.hero-banner{border:10px solid #FFF9F6;border-radius:32px;box-shadow:0 18px 36px rgba(110,80,150,.3)}
-.hero-arrow{background:#FFFFFF;color:#6A4FD0;border:0;box-shadow:inset 0 -3px 6px rgba(110,80,150,.15),0 8px 16px rgba(110,80,150,.3)}
-.hero-arrow:hover{background:#F4EEFF;color:#5A3FC0}
-.hero-nav .dot[aria-current="true"]{background:#7457D6}
-.game-card{padding:10px 10px 12px;border-radius:22px;background:#F1EAFC;color:#2E2A4F;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -4px 8px rgba(110,80,150,.12),0 10px 20px rgba(110,80,150,.2)}
-.game-card:nth-child(4n+2){background:#FDE7E6}
-.game-card:nth-child(4n+3){background:#FFF6DD}
-.game-card:nth-child(4n+4){background:#E8EEFB}
-.band{background:transparent;border:0}
-.band .split,.cta-box,.demo-panel,.contact-grid aside{border-radius:26px;background:#FFF9F6;border:0;box-shadow:inset 0 2px 0 #FFFFFF,0 12px 24px rgba(110,80,150,.2)}
-.band .split{margin-block:24px;padding:clamp(28px,4vw,48px)}
+.game-card,.demo-panel,.cta-box,.contact-grid aside,.field input,.field select,.field textarea{border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -4px 8px rgba(110,80,150,.12),0 10px 20px rgba(110,80,150,.2)}
+.game-card{overflow:hidden}
 .site-footer{background:#8C77DD;color:#FFFFFF;border-top:0}
-.site-footer p,.site-footer .footer-nav a{color:inherit}
 """,
 }
-
-
-# Styles that draw the contact page's side box need room inside it.
-for _k in ('neon', 'softclay', 'ultraviolet', 'paper', 'dream', 'peach', 'lavender'):
-    EXTRA[_k] += '.contact-grid aside{padding:22px 24px}\n'
-
-def scope(key, css):
-    """Put html[data-theme="key"] in front of every selector; @media blocks keep their query."""
-    out, i = [], 0
-    for m in re.finditer(r'@media([^{]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}', css):
-        out.append(scope(key, css[i:m.start()]))
-        out.append(f'@media{m.group(1)}{{' + scope(key, m.group(2)) + '}')
-        i = m.end()
-    if out:
-        out.append(scope(key, css[i:]))
-        return '\n'.join(x for x in out if x)
-    return '\n'.join(', '.join(f'html[data-theme="{key}"] {s.strip()}' for s in sel.split(',')) + '{' + body + '}'
-                     for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css))
-
-
-def theme_block(key, tk):
-    return (f'html[data-theme="{key}"]{{--bg:{tk["bg"]};--surface:{tk["surface"]};--surface-2:{tk["surface2"]};'
-            f'--line:{tk["line"]};--line-2:{tk["line2"]};--line-3:{tk["line3"]};--text:{tk["text"]};--text-2:{tk["text2"]};'
-            f'--muted:{tk["muted"]};--accent:{tk["accent"]};--accent-hover:{tk["accent_hover"]};--on-accent:{tk["on_accent"]};'
-            f'--font-head:{tk["head"]};--font-body:{tk["body"]}}}\n' + scope(key, EXTRA[key]))
-
 
 BASE_CSS = """/* Generated by tools/style_themes.py: the preview styles. Do not edit by hand. */
 
@@ -300,9 +360,25 @@ BASE_CSS = """/* Generated by tools/style_themes.py: the preview styles. Do not 
 .style-bar button:focus-visible,.style-bar select:focus-visible{outline:2px solid #8FBBFF;outline-offset:2px}
 @media (max-width: 520px){.style-bar{flex-wrap:nowrap;gap:6px;padding:8px 10px}.style-bar .sb-label{display:none}.style-bar .sb-select{min-width:0;width:100%;max-width:220px}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Home: the original home, or one of the nine variants */
+.home-variant{display:none}
+html:not([data-theme="original"]) body.home .home-original,
+html:not([data-theme="original"]) body.home > .site-header,
+html:not([data-theme="original"]) body.home > .site-footer{display:none}
 """
 
 
-def themes_css():
+def theme_block(key, tk):
+    return (f'html[data-theme="{key}"]{{--bg:{tk["bg"]};--surface:{tk["surface"]};--surface-2:{tk["surface2"]};'
+            f'--line:{tk["line"]};--line-2:{tk["line2"]};--line-3:{tk["line3"]};--text:{tk["text"]};--text-2:{tk["text2"]};'
+            f'--muted:{tk["muted"]};--accent:{tk["accent"]};--accent-hover:{tk["accent_hover"]};--on-accent:{tk["on_accent"]};'
+            f'--font-head:{tk["head"]};--font-body:{tk["body"]}}}\n'
+            f'html[data-theme="{key}"] .home-variant[data-home="{key}"]{{display:block}}\n'
+            + '\n'.join(', '.join(f'html[data-theme="{key}"] {s.strip()}' for s in sel.split(',')) + '{' + body + '}'
+                        for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', EXTRA[key])))
+
+
+def themes_css(variant_css):
     blocks = [BASE_CSS] + [f'/* {t["label"]} */\n' + theme_block(t['key'], TOKENS[t['key']]) for t in THEMES[1:]]
-    return '\n\n'.join(blocks) + '\n'
+    return '\n\n'.join(blocks) + '\n\n/* Home variants (each scoped to its own style) */\n' + variant_css + '\n'
