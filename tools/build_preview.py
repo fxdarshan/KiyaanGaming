@@ -7,8 +7,6 @@ import hashlib
 import re
 from pathlib import Path
 
-import style_themes  # preview styles and the style bar; remove once a style is chosen
-
 OUT = Path(__file__).resolve().parent.parent / 'preview'
 EMAIL = 'info@kiyaangaming.com'
 
@@ -120,7 +118,7 @@ ARROW = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fil
          '<path d="M2 7h10M8 3l4 4-4 4"/></svg>')
 
 
-def layout(title, body, root='', active='', script=True, body_class=''):
+def layout(title, body, root='', active='', script=False):
     def nav(label, href, key):
         current = ' aria-current="page"' if key == active else ''
         return f'<a href="{root}{href}"{current}>{label}</a>'
@@ -137,12 +135,10 @@ def layout(title, body, root='', active='', script=True, body_class=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}styles.css">
-{style_themes.head_script(root)}
 <link rel="icon" type="image/png" href="{root}favicon-64.png">
 <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 </head>
-<body{f' class="{body_class}"' if body_class else ''}>
-{style_themes.style_bar()}
+<body>
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="{root}index.html"><img src="{root}media/brand/kiyaan-gaming-logo-160.webp" srcset="{root}media/brand/kiyaan-gaming-logo-160.webp 1x, {root}media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
@@ -197,9 +193,6 @@ def cta(root=''):
 </section>"""
 
 
-VARIANT_CSS = ['']
-
-
 def home():
     top = GAMES[0]
     cards = '\n'.join(card(g, featured=(g is top)) for g in GAMES)
@@ -223,9 +216,7 @@ def home():
         dots.append(f'<button type="button" class="dot" aria-label="Show {g["title"]}"{" aria-current=\"true\"" if first else ""}></button>')
     slides_html = '\n'.join(slides)
     dots_html = '\n'.join(dots)
-    variants, VARIANT_CSS[0] = style_themes.home_variants()
-    return layout('Home', f"""<div class="home-original">
-<section class="hero wrap">
+    return layout('Home', f"""<section class="hero wrap">
 <h1 class="sr-only">Kiyaan Gaming: original slot games</h1>
 <div class="hero-slides" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
 {slides_html}
@@ -256,9 +247,7 @@ def home():
 </div>
 </section>
 
-{cta()}
-</div>
-{variants}""", body_class='home')
+{cta()}""", script=True)
 
 
 def games():
@@ -348,7 +337,7 @@ def game_page(game):
 {others}
 </div>
 </div>
-</section>""", root=root, active='games')
+</section>""", root=root, active='games', script=bool(game['demo']))
 
 
 def studio():
@@ -471,12 +460,11 @@ def main():
              'contact.html': contact(), 'privacy.html': privacy()}
     for game in GAMES:
         pages[f"games/{game['slug']}.html"] = game_page(game)
-    (OUT / 'themes.css').write_text(style_themes.themes_css(VARIANT_CSS[0]), encoding='utf-8')
-    # Each page links styles.css, themes.css and site.js with ?v=<content hash>, so a browser never
+    # Each page links styles.css and site.js with ?v=<content hash>, so a browser never
     # pairs a new page with an old cached copy of them after an update.
-    ver = {f: hashlib.sha1((OUT / f).read_bytes()).hexdigest()[:8] for f in ('styles.css', 'themes.css', 'site.js')}
+    ver = {f: hashlib.sha1((OUT / f).read_bytes()).hexdigest()[:8] for f in ('styles.css', 'site.js')}
     for name, html in pages.items():
-        html = re.sub(r'(href|src)="((?:\.\./)*)(styles\.css|themes\.css|site\.js)"',
+        html = re.sub(r'(href|src)="((?:\.\./)*)(styles\.css|site\.js)"',
                       lambda m: f'{m[1]}="{m[2]}{m[3]}?v={ver[m[3]]}"', html)
         (OUT / name).write_text(html, encoding='utf-8')
     print('built', len(pages), 'pages in', OUT)
