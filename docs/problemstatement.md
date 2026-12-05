@@ -276,7 +276,6 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 4 Dec 2026 | Public demos carry no code comments, cheats or demo controls, so no reference-game, tool or personal names reach visitors. |
 | 4 Dec 2026 | Home banner becomes a slideshow of the four real games (New Year Crackers, The Lost Gold Train, X-mas Dolls, 3 Riches Pharaohs), changing every 10 seconds, with dots, a pause button, swipe, and a pause while hovered. |
 | 4 Dec 2026 | Nine home page style directions built into the preview with a style bar on every page, so the owner and his friend can compare them on the real site. The other eight (and the bar) are removed once one is chosen. |
-| 5 Dec 2026 | The site stays on the original navy design. The other nine home page styles are on hold: mockups in art/styles, working version on the styles-on-hold branch. |
 
 ## 13. Open questions
 
