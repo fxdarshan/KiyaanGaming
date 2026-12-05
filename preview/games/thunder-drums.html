@@ -5,22 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Thunder Drums | Kiyaan Gaming (draft preview)</title>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=3e4515a8">
+<link rel="stylesheet" href="../styles.css?v=1d0eefbc">
 <link rel="icon" type="image/png" href="../favicon-64.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body>
 <header class="site-header">
-<div class="wrap">
+<div class="header-bar">
 <a class="brand" href="../index.html"><img src="../media/brand/kiyaan-gaming-logo-160.webp" srcset="../media/brand/kiyaan-gaming-logo-160.webp 1x, ../media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></button>
+<div class="menu" id="site-menu">
 <nav class="nav" aria-label="Main">
 <a href="../games.html" aria-current="page">Games</a>
 <a href="../studio.html">Studio</a>
 <a href="../contact.html">Contact</a>
 </nav>
+<div class="header-actions">
+<a class="btn ghost small" href="../contact.html">Get in touch</a>
+<a class="btn small" href="../games/new-year-crackers.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play a demo</a>
+</div>
+</div>
 </div>
 </header>
 <main>
@@ -53,34 +61,41 @@
 <h2>More games</h2>
 <a class="arrow-link quiet" href="../games.html">All games <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
 </div>
-<div class="games-grid">
-<a class="game-card" href="../games/new-year-crackers.html">
-<img src="../media/new-year-crackers/tile.webp" alt="New Year Crackers" loading="lazy">
-<span class="meta"><span class="status live"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Playable demo</span></span>
+<div class="lobby-grid compact">
+<a class="tile reveal" href="../games/new-year-crackers.html#demo" style="--glow:hsl(0 85% 48%);--i:0" data-name="new year crackers" data-order="0" data-demo="1">
+<span class="ribbon live">Playable demo</span>
+<span class="tile-art"><img src="../media/new-year-crackers/tile.webp" alt="New Year Crackers" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">New Year Crackers</span><span class="tile-action">Play demo</span></span>
 </a>
-<a class="game-card" href="../games/3-riches-pharaohs.html">
-<img src="../media/3-riches-pharaohs/tile.webp" alt="3 Riches Pharaohs" loading="lazy">
-<span class="meta"><span class="status">In development</span></span>
+<a class="tile reveal" href="../games/3-riches-pharaohs.html" style="--glow:hsl(15 85% 48%);--i:1" data-name="3 riches pharaohs" data-order="1" data-demo="0">
+<span class="ribbon">In development</span>
+<span class="tile-art"><img src="../media/3-riches-pharaohs/tile.webp" alt="3 Riches Pharaohs" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">3 Riches Pharaohs</span><span class="tile-action">View game</span></span>
 </a>
-<a class="game-card" href="../games/lost-gold-train.html">
-<img src="../media/lost-gold-train/tile.webp" alt="The Lost Gold Train" loading="lazy">
-<span class="meta"><span class="status live"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Playable demo</span></span>
+<a class="tile reveal" href="../games/lost-gold-train.html#demo" style="--glow:hsl(0 85% 48%);--i:2" data-name="the lost gold train" data-order="2" data-demo="1">
+<span class="ribbon live">Playable demo</span>
+<span class="tile-art"><img src="../media/lost-gold-train/tile.webp" alt="The Lost Gold Train" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">The Lost Gold Train</span><span class="tile-action">Play demo</span></span>
 </a>
-<a class="game-card" href="../games/x-mas-dolls.html">
-<img src="../media/x-mas-dolls/tile.webp" alt="X-mas Dolls" loading="lazy">
-<span class="meta"><span class="status live"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Playable demo</span></span>
+<a class="tile reveal" href="../games/x-mas-dolls.html#demo" style="--glow:hsl(210 85% 48%);--i:3" data-name="x-mas dolls" data-order="3" data-demo="1">
+<span class="ribbon live">Playable demo</span>
+<span class="tile-art"><img src="../media/x-mas-dolls/tile.webp" alt="X-mas Dolls" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">X-mas Dolls</span><span class="tile-action">Play demo</span></span>
 </a>
-<a class="game-card" href="../games/lion-dance-fortune.html">
-<img src="../media/lion-dance-fortune/tile.webp" alt="Lion Dance Fortune (placeholder game)" loading="lazy">
-<span class="meta"><span class="status">Concept</span></span>
+<a class="tile reveal" href="../games/lion-dance-fortune.html" style="--glow:hsl(270 85% 48%);--i:4" data-name="lion dance fortune" data-order="4" data-demo="0">
+<span class="ribbon">Concept</span>
+<span class="tile-art"><img src="../media/lion-dance-fortune/tile.webp" alt="Lion Dance Fortune (placeholder game)" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Lion Dance Fortune</span><span class="tile-action">View game</span></span>
 </a>
-<a class="game-card" href="../games/golden-ingots.html">
-<img src="../media/golden-ingots/tile.webp" alt="Golden Ingots (placeholder game)" loading="lazy">
-<span class="meta"><span class="status">Concept</span></span>
+<a class="tile reveal" href="../games/golden-ingots.html" style="--glow:hsl(120 85% 48%);--i:5" data-name="golden ingots" data-order="6" data-demo="0">
+<span class="ribbon">Concept</span>
+<span class="tile-art"><img src="../media/golden-ingots/tile.webp" alt="Golden Ingots (placeholder game)" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Golden Ingots</span><span class="tile-action">View game</span></span>
 </a>
-<a class="game-card" href="../games/lucky-coins.html">
-<img src="../media/lucky-coins/tile.webp" alt="Lucky Coins (placeholder game)" loading="lazy">
-<span class="meta"><span class="status">Concept</span></span>
+<a class="tile reveal" href="../games/lucky-coins.html" style="--glow:hsl(15 85% 48%);--i:0" data-name="lucky coins" data-order="7" data-demo="0">
+<span class="ribbon">Concept</span>
+<span class="tile-art"><img src="../media/lucky-coins/tile.webp" alt="Lucky Coins (placeholder game)" width="600" height="800" loading="lazy"></span>
+<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Lucky Coins</span><span class="tile-action">View game</span></span>
 </a>
 </div>
 </div>
@@ -102,5 +117,6 @@
 </nav>
 </div>
 </footer>
+<script src="../site.js?v=267da03b"></script>
 </body>
 </html>
