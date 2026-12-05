@@ -195,9 +195,6 @@ def cta(root=''):
 </section>"""
 
 
-VARIANT_CSS = ['']
-
-
 def home():
     top = GAMES[0]
     cards = '\n'.join(card(g, featured=(g is top)) for g in GAMES)
@@ -221,12 +218,15 @@ def home():
         dots.append(f'<button type="button" class="dot" aria-label="Show {g["title"]}"{" aria-current=\"true\"" if first else ""}></button>')
     slides_html = '\n'.join(slides)
     dots_html = '\n'.join(dots)
-    variants, VARIANT_CSS[0] = style_themes.home_variants()
-    return layout('Home', f"""<div class="home-original">
-<section class="hero wrap">
+    chev = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
+    return layout('Home', f"""<section class="hero wrap">
 <h1 class="sr-only">Kiyaan Gaming: original slot games</h1>
+<div class="hero-stage">
+<button type="button" class="hero-arrow prev" aria-label="Previous game">{chev.format('M15 5l-7 7 7 7')}</button>
 <div class="hero-slides" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
 {slides_html}
+</div>
+<button type="button" class="hero-arrow next" aria-label="Next game">{chev.format('M9 5l7 7-7 7')}</button>
 </div>
 <div class="hero-nav">
 {dots_html}
@@ -254,9 +254,7 @@ def home():
 </div>
 </section>
 
-{cta()}
-</div>
-{variants}""", body_class='home')
+{cta()}""", body_class='home')
 
 
 def games():
@@ -471,7 +469,7 @@ def main():
         pages[f"games/{game['slug']}.html"] = game_page(game)
     for name, html in pages.items():
         (OUT / name).write_text(html, encoding='utf-8')
-    (OUT / 'themes.css').write_text(style_themes.themes_css(VARIANT_CSS[0]), encoding='utf-8')
+    (OUT / 'themes.css').write_text(style_themes.themes_css(), encoding='utf-8')
     print('built', len(pages), 'pages in', OUT)
 
 

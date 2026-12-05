@@ -86,6 +86,9 @@
     (function (n) { dots[n].addEventListener('click', function () { show(n); schedule(); }); })(i);
   }
   if (pauseBtn) pauseBtn.addEventListener('click', function () { setStopped(!stopped); });
+  var prevBtn = document.querySelector('.hero-arrow.prev'), nextBtn = document.querySelector('.hero-arrow.next');
+  if (prevBtn) prevBtn.addEventListener('click', function () { show(current - 1); schedule(); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); schedule(); });
   box.addEventListener('mouseenter', function () { hovering = true; schedule(); });
   box.addEventListener('mouseleave', function () { hovering = false; schedule(); });
   box.addEventListener('focusin', function () { hovering = true; schedule(); });
@@ -134,24 +137,6 @@
     steps[s].addEventListener('click', function () {
       var n = keys.indexOf(select.value) + Number(this.getAttribute('data-step'));
       apply(keys[(n + keys.length) % keys.length]);
-    });
-  }
-})();
-
-// Neon Glass home: the tabs filter the games list.
-(function () {
-  var box = document.querySelector('.home-variant[data-home="neon"]');
-  if (!box) return;
-  var tabs = box.querySelectorAll('.ng-tab');
-  var rows = box.querySelectorAll('.ng-row');
-  for (var i = 0; i < tabs.length; i++) {
-    tabs[i].addEventListener('click', function () {
-      var which = this.getAttribute('data-tab');
-      for (var t = 0; t < tabs.length; t++) tabs[t].setAttribute('aria-pressed', tabs[t] === this ? 'true' : 'false');
-      for (var r = 0; r < rows.length; r++) {
-        var live = rows[r].getAttribute('data-live') === 'yes';
-        rows[r].hidden = !(which === 'all' || (which === 'live' ? live : !live));
-      }
     });
   }
 })();
