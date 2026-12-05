@@ -5,8 +5,6 @@ Edit GAMES below to change the games; styles live in preview/styles.css.
 """
 from pathlib import Path
 
-import style_themes  # preview styles and the style bar; remove once a style is chosen
-
 OUT = Path(__file__).resolve().parent.parent / 'preview'
 EMAIL = 'info@kiyaangaming.com'
 
@@ -118,7 +116,7 @@ ARROW = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fil
          '<path d="M2 7h10M8 3l4 4-4 4"/></svg>')
 
 
-def layout(title, body, root='', active='', script=True, body_class=''):
+def layout(title, body, root='', active='', script=False):
     def nav(label, href, key):
         current = ' aria-current="page"' if key == active else ''
         return f'<a href="{root}{href}"{current}>{label}</a>'
@@ -135,12 +133,10 @@ def layout(title, body, root='', active='', script=True, body_class=''):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}styles.css">
-{style_themes.head_script(root)}
 <link rel="icon" type="image/png" href="{root}favicon-64.png">
 <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 </head>
-<body{f' class="{body_class}"' if body_class else ''}>
-{style_themes.style_bar()}
+<body>
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="{root}index.html"><img src="{root}media/brand/kiyaan-gaming-logo-160.webp" srcset="{root}media/brand/kiyaan-gaming-logo-160.webp 1x, {root}media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
@@ -195,9 +191,6 @@ def cta(root=''):
 </section>"""
 
 
-VARIANT_CSS = ['']
-
-
 def home():
     top = GAMES[0]
     cards = '\n'.join(card(g, featured=(g is top)) for g in GAMES)
@@ -221,9 +214,7 @@ def home():
         dots.append(f'<button type="button" class="dot" aria-label="Show {g["title"]}"{" aria-current=\"true\"" if first else ""}></button>')
     slides_html = '\n'.join(slides)
     dots_html = '\n'.join(dots)
-    variants, VARIANT_CSS[0] = style_themes.home_variants()
-    return layout('Home', f"""<div class="home-original">
-<section class="hero wrap">
+    return layout('Home', f"""<section class="hero wrap">
 <h1 class="sr-only">Kiyaan Gaming: original slot games</h1>
 <div class="hero-slides" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
 {slides_html}
@@ -254,9 +245,7 @@ def home():
 </div>
 </section>
 
-{cta()}
-</div>
-{variants}""", body_class='home')
+{cta()}""", script=True)
 
 
 def games():
@@ -346,7 +335,7 @@ def game_page(game):
 {others}
 </div>
 </div>
-</section>""", root=root, active='games')
+</section>""", root=root, active='games', script=bool(game['demo']))
 
 
 def studio():
@@ -471,7 +460,6 @@ def main():
         pages[f"games/{game['slug']}.html"] = game_page(game)
     for name, html in pages.items():
         (OUT / name).write_text(html, encoding='utf-8')
-    (OUT / 'themes.css').write_text(style_themes.themes_css(VARIANT_CSS[0]), encoding='utf-8')
     print('built', len(pages), 'pages in', OUT)
 
 
