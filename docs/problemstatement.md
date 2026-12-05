@@ -278,6 +278,7 @@ The domain expiry (23 January 2027) is the only hard deadline. Everything else c
 | 4 Dec 2026 | Nine home page style directions built into the preview with a style bar on every page, so the owner and his friend can compare them on the real site. The other eight (and the bar) are removed once one is chosen. |
 | 5 Dec 2026 | The site stays on the original navy design. The other nine home page styles are on hold: mockups in art/styles, working version on the styles-on-hold branch. |
 | 5 Dec 2026 | Navy site reworked to follow the owner's reference video of a leading slot studio's site: full-width slideshow, Latest releases row with colour glow, hover play tiles, tabbed studio section, games search and sort, scroll reveals. Navy colours, fonts and game art kept. |
+| 5 Dec 2026 | Site restructured to follow dreamplay.games (owner's choice): loading screen, menu panel, home sections, and new Features, For partners and Updates pages. Navy colours kept, gold highlight words. Previous version on the playson-style branch. |
 
 ## 13. Open questions
 

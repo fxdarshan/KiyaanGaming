@@ -113,36 +113,115 @@ def art_alt(game):
 
 PLAY = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">'
         '<path d="M2 1.2v11.6L12.4 7z"/></svg>')
-ARROW = ('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" '
-         'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-         '<path d="M2 7h10M8 3l4 4-4 4"/></svg>')
-CHEVRON = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-           'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>')
+UPRIGHT = ('<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" '
+           'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg>')
+DOWN = ('<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" '
+        'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5"/></svg>')
+CHEV = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>')
+LEFT, RIGHT = CHEV.format('M15 5l-7 7 7 7'), CHEV.format('M9 5l7 7-7 7')
 SEARCH = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
           'stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>')
-FIRST_DEMO = next(g for g in GAMES if g['demo'])
+ICONS = {
+    'reels': '<path d="M3 5h18v14H3zM9 5v14M15 5v14"/>',
+    'theme': '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/>',
+    'star': '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    'play': '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
+    'tag': '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+    'brush': '<path d="M14 4l6 6-8 8H6v-6z"/><path d="M11 7l6 6"/>',
+    'film': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+    'box': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    'team': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c.5-3.4 3-5 6-5s5.5 1.6 6 5M15 14.5c2.6 0 4.6 1.4 5 4.5"/>',
+    'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+    'pin': '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    'layers': '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+}
 
 
-def glow(game):
-    """The tile's strongest colour, as a bright hue: tints the glow behind a tile when it is pointed at."""
-    from colorsys import rgb_to_hls
-    from PIL import Image
-    im = Image.open(OUT / 'media' / game['thumb']).convert('RGB').resize((60, 80))
-    bins = [0.0] * 24
-    for y in range(80):
-        for x in range(60):
-            h, l, s = rgb_to_hls(*(c / 255 for c in im.getpixel((x, y))))
-            if 0.15 < l < 0.75 and s > 0.4:
-                bins[int(h * 24) % 24] += s
-    hue = max(range(24), key=lambda i: bins[i]) * 15
-    return f'hsl({hue} 85% 48%)'
+def icon(name, size=18):
+    return (f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>')
+
+
+def grad(text):
+    return f'<span class="grad">{text}</span>'
+
+
+def fact(game, key, default=''):
+    return dict(game.get('facts', [])).get(key, default)
+
+
+def grid_size(game):
+    m = re.match(r'(\d+) reels, (\d+) rows', fact(game, 'Layout'))
+    return f'{m[1]}×{m[2]}' if m else ''
+
+
+REAL = [g for g in GAMES if not g['placeholder']]
+DEMOS = [g for g in GAMES if g['demo']]
+CONCEPTS = [g for g in GAMES if g['placeholder']]
+FIRST_DEMO = DEMOS[0]
+BY_SLUG = {g['slug']: g for g in GAMES}
+
+# Game features, each taken from the facts of the games that use it.
+FEATURES = [
+    ('expanding-symbols', 'Expanding symbols', LGT + 'symbol-outlaw.webp',
+     'In free spins one symbol is chosen to expand and fill whole reels, so a single symbol can cover the screen.',
+     ['new-year-crackers', 'lost-gold-train']),
+    ('multiplier-wilds', 'Multiplier wilds', LGT + 'symbol-power.webp',
+     'Power Dynamite wilds land with multipliers from ×2 to ×10 and multiply the wins they complete.',
+     ['lost-gold-train']),
+    ('wild-scatter', 'Wild and scatter in one', NYC + 'symbol-scatter.webp',
+     'The Firecracker substitutes as the wild and also triggers free spins as the scatter.',
+     ['new-year-crackers']),
+    ('symbol-upgrades', 'Symbol upgrades', XD + 'symbol-nutcracker.webp',
+     'Winning nesting dolls open up into bigger symbols, turning small wins into larger ones.',
+     ['x-mas-dolls']),
+    ('feature-triggers', 'Reel-triggered features', XD + 'symbol-reindeer.webp',
+     'A Wild doll on the middle reel can wake one of three reindeer features.',
+     ['x-mas-dolls']),
+    ('wild-every-spin', 'A Wild on every spin', XD + 'symbol-wild.webp',
+     'Seven free spins, each one guaranteed to land a Wild.',
+     ['x-mas-dolls']),
+    ('symbol-powers', 'Symbols with powers', RP + 'symbol-expand.webp',
+     'Three pharaohs stand over the reels, each with its own power: Expand, Multi and Collect.',
+     ['3-riches-pharaohs']),
+    ('coin-collect', 'Coin collect bonus', RP + 'symbol-collect.webp',
+     'Gold coins are collected into a bonus round where every coin can add to the win.',
+     ['3-riches-pharaohs']),
+    ('jackpots', 'Four fixed jackpots', RP + 'symbol-wild.webp',
+     'Grand, Major, Minor and Mini jackpots sit above the reels in the bonus round.',
+     ['3-riches-pharaohs']),
+    ('feature-buy', 'Feature buy', LGT + 'symbol-scatter.webp',
+     'Players can buy straight into free spins instead of waiting for the scatters.',
+     ['lost-gold-train']),
+    ('retriggers', 'Free spin retriggers', NYC + 'symbol-pig.webp',
+     'More scatters during free spins add more spins to the round.',
+     ['new-year-crackers']),
+]
+
+UPDATES = [
+    ('new-year-crackers', 'Playable demo', 'New Year Crackers is now playable in the browser',
+     'Golden pigs and lion dancers, with an expanding symbol in free spins. Try the full demo on its game page.'),
+    ('lost-gold-train', 'Playable demo', 'All aboard The Lost Gold Train',
+     'Our Wild West slot, with Power Dynamite wilds and a night-time free spins round, is ready to play.'),
+    ('x-mas-dolls', 'Playable demo', 'X-mas Dolls brings the festive season to the reels',
+     'Nesting dolls that upgrade into bigger wins, and three reindeer features. Play the demo now.'),
+    ('3-riches-pharaohs', 'In development', '3 Riches Pharaohs is in development',
+     'Three pharaohs, three powers and four jackpots. See the art and the first screens.'),
+    ('concepts', 'Concept art', 'Four new game concepts',
+     'Lion Dance Fortune, Thunder Drums, Golden Ingots and Lucky Coins are taking shape in the studio.'),
+]
+
+NAV = [('Games', 'games.html', 'games'), ('Features', 'features.html', 'features'), ('Studio', 'studio.html', 'studio'),
+       ('For partners', 'partners.html', 'partners'), ('Updates', 'updates.html', 'updates'), ('Contact us', 'contact.html', 'contact')]
 
 
 def layout(title, body, root='', active='', body_class=''):
-    def nav(label, href, key):
-        current = ' aria-current="page"' if key == active else ''
-        return f'<a href="{root}{href}"{current}>{label}</a>'
-
+    links = '\n'.join(f'<a href="{root}{href}"{" aria-current=\"page\"" if key == active else ""}>{label}{UPRIGHT}</a>'
+                      for label, href, key in NAV)
+    foot = '\n'.join(f'<a href="{root}{href}">{label}{UPRIGHT}</a>' for label, href, key in NAV)
     cls = f' class="{body_class}"' if body_class else ''
     return f"""<!doctype html>
 <html lang="en">
@@ -151,7 +230,7 @@ def layout(title, body, root='', active='', body_class=''):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{title} | Kiyaan Gaming (draft preview)</title>
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){{d.classList.add('js');try{{if(sessionStorage.getItem('kg-loaded'))d.classList.add('quick')}}catch(e){{}}}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -160,40 +239,51 @@ def layout(title, body, root='', active='', body_class=''):
 <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
 </head>
 <body{cls}>
+<div class="loader" aria-hidden="true">
+<img class="loader-logo" src="{root}media/brand/kiyaan-gaming-logo-320.webp" alt="" width="160" height="168">
+<div class="loader-bar"><span class="loader-fill"></span><span class="loader-text">Loading…</span><span class="loader-pct">0%</span></div>
+</div>
 <header class="site-header">
-<div class="header-bar">
-<a class="brand" href="{root}index.html"><img src="{root}media/brand/kiyaan-gaming-logo-160.webp" srcset="{root}media/brand/kiyaan-gaming-logo-160.webp 1x, {root}media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
-<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></button>
-<div class="menu" id="site-menu">
-<nav class="nav" aria-label="Main">
-{nav('Games', 'games.html', 'games')}
-{nav('Studio', 'studio.html', 'studio')}
-{nav('Contact', 'contact.html', 'contact')}
-</nav>
+<a class="brand" href="{root}index.html"><img src="{root}media/brand/kiyaan-gaming-logo-160.webp" srcset="{root}media/brand/kiyaan-gaming-logo-160.webp 1x, {root}media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="62" height="65"></a>
 <div class="header-actions">
-<a class="btn ghost small" href="{root}contact.html">Get in touch</a>
-<a class="btn small" href="{root}games/{FIRST_DEMO['slug']}.html#demo">{PLAY}Play a demo</a>
+<a class="btn sm glass" href="{root}games/{FIRST_DEMO['slug']}.html#demo"><span class="hide-xs">Play a demo</span>{PLAY}</a>
+<button type="button" class="btn sm menu-btn" aria-expanded="false" aria-controls="site-menu"><span class="menu-label">Menu</span><span class="menu-x" aria-hidden="true"></span></button>
 </div>
-</div>
+<div class="menu-panel" id="site-menu" hidden>
+<p class="menu-title">Navigation</p>
+<nav class="menu-links" aria-label="Main">
+{links}
+</nav>
+<div class="menu-foot"><a href="mailto:{EMAIL}">{icon('mail', 16)}{EMAIL}</a><a href="{root}privacy.html">Privacy Policy</a></div>
 </div>
 </header>
 <main>
 {body}
 </main>
 <footer class="site-footer">
-<div class="wrap">
-<div class="about">
+<div class="wrap footer-grid">
+<div class="footer-brand">
 <img class="footer-logo" src="{root}media/brand/kiyaan-gaming-logo-320.webp" alt="Kiyaan Gaming" width="99" height="104" loading="lazy">
-<p>Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
-<p>Draft preview. Game titles, artwork and some text are placeholders.</p>
-<p>© 2026 Kiyaan Gaming. All rights reserved.</p>
+<p class="footer-claim">{grad('Original slot games,')}<br>art and animation</p>
+<p class="small">Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
 </div>
-<nav class="footer-nav" aria-label="Footer">
-<a href="{root}games.html">Games</a>
-<a href="{root}studio.html">Studio</a>
-<a href="{root}contact.html">Contact</a>
-<a href="{root}privacy.html">Privacy Policy</a>
+<div>
+<p class="footer-title">Navigation</p>
+<nav class="footer-links" aria-label="Footer">
+{foot}
 </nav>
+</div>
+<div>
+<p class="footer-title">Contact</p>
+<div class="footer-links one">
+<a href="mailto:{EMAIL}">{EMAIL}{UPRIGHT}</a>
+<a href="{root}contact.html">Send an enquiry{UPRIGHT}</a>
+</div>
+</div>
+</div>
+<div class="wrap footer-base">
+<p>© 2026 Kiyaan Gaming. All rights reserved. Draft preview: game titles, artwork and some text are placeholders.</p>
+<a href="{root}privacy.html">Privacy Policy</a>
 </div>
 </footer>
 <script src="{root}site.js"></script>
@@ -202,360 +292,518 @@ def layout(title, body, root='', active='', body_class=''):
 """
 
 
-def tile(game, root='', i=0):
-    """A lobby tile: the game name is drawn into the art. Pointing at it shows a play button and the name."""
+def gcard(game, root='', i=0, big=False):
+    """A game card: art, name, reel layout, type and theme, then Play demo (or Enquire) and Explore."""
+    page = f"{root}games/{game['slug']}.html"
+    size = grid_size(game)
+    theme = fact(game, 'Theme') if not game['placeholder'] else 'Concept'
+    meta = f'<span>{icon("reels", 14)}{fact(game, "Type", "Video slot")}</span><span>{icon("theme", 14)}{theme}</span>'
     if game['demo']:
-        ribbon, href, action = '<span class="ribbon live">Playable demo</span>', f"{root}games/{game['slug']}.html#demo", 'Play demo'
+        first = f'<a class="btn sm" href="{page}#demo">Play demo{PLAY}</a>'
     else:
-        ribbon = f'<span class="ribbon">{game["status"]}</span>'
-        href, action = f"{root}games/{game['slug']}.html", 'View game'
-    return f"""<a class="tile reveal" href="{href}" style="--glow:{glow(game)};--i:{i % 6}" data-name="{game['title'].lower()}" data-order="{GAMES.index(game)}" data-demo="{1 if game['demo'] else 0}">
-{ribbon}
-<span class="tile-art"><img src="{root}media/{game['thumb']}" alt="{art_alt(game)}" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play">{PLAY}</span><span class="tile-name">{game['title']}</span><span class="tile-action">{action}</span></span>
+        first = f'<a class="btn sm" href="{root}contact.html?game={game["slug"]}">Enquire</a>'
+    badge = f'<span class="badge{" live" if game["demo"] else ""}">{game["status"]}</span>'
+    return f"""<article class="gcard{' big' if big else ''} reveal" style="--i:{i % 4}" data-name="{game['title'].lower()}" data-theme="{theme}" data-status="{game['status']}">
+<a class="gcard-art" href="{page}" tabindex="-1" aria-hidden="true">{badge}<img src="{root}media/{game['thumb']}" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="{page}">{game['title']}</a></h3>{f'<span class="size">{size}</span>' if size else ''}</div>
+<div class="gcard-meta">{meta}</div>
+<div class="gcard-actions">{first}<a class="btn sm line" href="{page}">Explore{UPRIGHT}</a></div>
+</div>
+</article>"""
+
+
+def sec_head(title, text='', button=None, cls='center'):
+    btn = f'<a class="btn" href="{button[1]}">{button[0]}{UPRIGHT}</a>' if button else ''
+    para = f'<p>{text}</p>' if text else ''
+    return f'<div class="sec-head {cls} reveal"><h2>{title}</h2>{para}{btn}</div>'
+
+
+def crumbs(items, root=''):
+    parts = [f'<a href="{root}index.html">Home</a>'] + [f'<a href="{root}{h}">{t}</a>' if h else f'<span>{t}</span>' for t, h in items]
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{" / ".join(parts)}</nav>'
+
+
+def hero_wall(root=''):
+    """Rows of game art drifting sideways behind the home hero (stills for reduced motion)."""
+    order = [g for g in GAMES]
+    rows = []
+    for r in range(3):
+        seq = order[r * 3 % len(order):] + order[:r * 3 % len(order)]
+        imgs = ''.join(f'<img src="{root}media/{g["thumb"]}" alt="" width="600" height="800">' for g in seq + seq)
+        rows.append(f'<div class="wall-row r{r}">{imgs}</div>')
+    return f'<div class="hero-wall" aria-hidden="true"><div class="wall-tilt">{"".join(rows)}</div></div>'
+
+
+def now_card():
+    items = []
+    for i, g in enumerate(DEMOS):
+        items.append(f"""<a class="now-item{' on' if i == 0 else ''}" href="games/{g['slug']}.html#demo"{'' if i == 0 else ' hidden'}>
+<img src="media/{g['thumb']}" alt="" width="600" height="800">
+<span><strong>{g['title']}</strong><small>{grid_size(g)} · {fact(g, 'Theme')}</small><em>Play demo {PLAY}</em></span>
+</a>""")
+    return f"""<aside class="now-card glass" aria-label="Now playable">
+<div class="now-head"><p>Now playable</p><span class="now-count" aria-live="polite">1 / {len(DEMOS)}</span></div>
+{''.join(items)}
+<div class="now-nav"><button type="button" class="round" data-now="-1" aria-label="Previous demo">{LEFT}</button><button type="button" class="round" data-now="1" aria-label="Next demo">{RIGHT}</button></div>
+</aside>"""
+
+
+def feature_tile(f, root=''):
+    slug, name, img, text, games = f
+    return f'<a class="ftile glass" href="{root}features.html#{slug}"><img src="{root}media/{img}" alt=""><span>{name}</span></a>'
+
+
+def update_card(u, root='', i=0):
+    slug, cat, title, text = u
+    if slug == 'concepts':
+        href, img = f'{root}games.html', f'{root}media/{CONCEPTS[0]["thumb"]}'
+        imgs = ''.join(f'<img src="{root}media/{g["thumb"]}" alt="" loading="lazy">' for g in CONCEPTS)
+        art = f'<div class="ucard-art quad">{imgs}</div>'
+    else:
+        g = BY_SLUG[slug]
+        href = f'{root}games/{slug}.html' + ('#demo' if g['demo'] else '')
+        art = f'<div class="ucard-art"><img src="{root}media/{g["screens"][0][0]}" alt="" loading="lazy"></div>'
+    return f"""<a class="ucard reveal" href="{href}" style="--i:{i % 4}">
+{art}
+<div class="ucard-body"><span class="ucat">{cat}</span><h3>{title}</h3><p>{text}</p><span class="uread">Read more {UPRIGHT}</span></div>
 </a>"""
-
-
-def cta(root=''):
-    return f"""<section class="cta wrap reveal">
-<div class="cta-box">
-<div>
-<h2>Interested in a game, or a production partner?</h2>
-<p>We reply to every enquiry.</p>
-</div>
-<a class="btn" href="{root}contact.html">Get in touch</a>
-</div>
-</section>"""
-
-
-def stage():
-    """Full-width banner slideshow: every game with banner art, playable demos first. Changes every 10 s (site.js)."""
-    featured = [g for g in GAMES if g.get('banner_art')]
-    featured.sort(key=lambda g: not g['demo'])
-    slides, dots = [], []
-    for i, g in enumerate(featured):
-        art = g['banner_art']
-        if g['demo']:
-            action = f'<a class="btn big" href="games/{g["slug"]}.html#demo">{PLAY}Play demo</a>'
-        else:
-            action = f'<a class="btn big" href="games/{g["slug"]}.html">View game</a>'
-        first = i == 0
-        img_load = 'fetchpriority="high"' if first else 'loading="lazy"'
-        slides.append(f"""<div class="slide{' is-active' if first else ''}" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(featured)}: {g['title']}">
-<img src="media/{art['src']}" srcset="media/{art['small']} 1200w, media/{art['src']} 2400w" sizes="100vw" alt="{art['alt']}" width="2400" height="1029" {img_load}>
-<h2 class="sr-only">{g['title']}</h2>
-<div class="slide-action">{action}</div>
-</div>""")
-        dots.append(f'<button type="button" class="dot" aria-label="Show {g["title"]}"{" aria-current=\"true\"" if first else ""}></button>')
-    return f"""<section class="stage" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
-<div class="stage-slides">
-{chr(10).join(slides)}
-</div>
-<button type="button" class="stage-arrow prev" aria-label="Previous game">{CHEVRON.format('M15 5l-7 7 7 7')}</button>
-<button type="button" class="stage-arrow next" aria-label="Next game">{CHEVRON.format('M9 5l7 7-7 7')}</button>
-<div class="stage-nav">
-{chr(10).join(dots)}
-<button type="button" class="stage-pause" aria-label="Pause slideshow"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8"/></svg></button>
-</div>
-</section>"""
-
-
-# Home: the studio section's tabs. Card art reuses symbols from the games.
-STUDIO_TABS = [
-    ('Original games', [(LGT + 'symbol-train.webp', 'Own themes and maths'), (NYC + 'symbol-pig.webp', 'Playable prototypes')],
-     'We design and build our own slot games, from the first idea to a playable prototype. Every game on this site is available for licensing or acquisition.',
-     ['Original themes and characters', 'Our own features and maths', 'Playable demos in the browser'],
-     ('See all games', 'games.html')),
-    ('Production partner', [(XD + 'symbol-santa.webp', 'Complete game packages'), (RP + 'symbol-multi.webp', 'Extra team capacity')],
-     'Studios can bring us in to produce a complete game package or to add capacity to their own team. We deliver game art and Spine 2D animation in organised files that are ready for development.',
-     ['Complete game packages', 'Extra capacity for your team', 'Files ready for development'],
-     ('Get in touch', 'contact.html')),
-    ('Art and animation', [(LGT + 'symbol-outlaw.webp', 'Characters and symbols'), (NYC + 'symbol-lion.webp', 'Spine 2D animation')],
-     'Kiyaan Gaming is led by senior specialists in slot art direction and animation. We bring the approved art to life and review it with you in stages.',
-     ['Key art and characters', 'Symbols and backgrounds', 'Win and idle animations'],
-     ('About the studio', 'studio.html')),
-]
-
-
-def studio_tabs():
-    tabs, panels = [], []
-    for i, (name, cards, text, points, (label, href)) in enumerate(STUDIO_TABS):
-        on = i == 0
-        tabs.append(f'<button type="button" role="tab" id="tab-{i}" aria-controls="panel-{i}" aria-selected="{str(on).lower()}"{"" if on else " tabindex=\"-1\""}>{name}</button>')
-        card_html = '\n'.join(f'<div class="feature-card"><img src="media/{src}" alt=""><span>{cap}</span></div>' for src, cap in cards)
-        lis = '\n'.join(f'<li>{p}</li>' for p in points)
-        panels.append(f"""<div class="tab-panel" role="tabpanel" id="panel-{i}" aria-labelledby="tab-{i}"{"" if on else " hidden"}>
-<div class="feature-cards">
-{card_html}
-</div>
-<div class="feature-text">
-<h3>{name}</h3>
-<p>{text}</p>
-<ul>
-{lis}
-</ul>
-<a class="btn" href="{href}">{label}</a>
-</div>
-</div>""")
-    return f"""<section class="beyond wrap">
-<div class="center-head reveal">
-<h2>More than games</h2>
-<p>One studio for slot design, art and animation.</p>
-</div>
-<div class="tabs reveal" role="tablist" aria-label="What we do">
-{chr(10).join(tabs)}
-</div>
-{chr(10).join(panels)}
-</section>"""
 
 
 def home():
-    latest = [g for g in GAMES if not g['placeholder']]
-    tiles = '\n'.join(tile(g, i=i) for i, g in enumerate(latest))
-    return layout('Home', f"""<h1 class="sr-only">Kiyaan Gaming: original slot games</h1>
-{stage()}
-
-<section class="releases" id="games" style="--glow:{glow(latest[0])}">
-<div class="wrap">
-<h2 class="reveal">Latest releases</h2>
-<div class="release-row">
-{tiles}
+    spotlight = '\n'.join(gcard(g, i=i) for i, g in enumerate(REAL))
+    tiles = ''.join(feature_tile(f) for f in FEATURES)
+    fan = ''.join(f'<img src="media/{g["thumb"]}" alt="" loading="lazy" style="--n:{i}">' for i, g in enumerate(REAL + CONCEPTS[:1]))
+    updates = '\n'.join(update_card(u, i=i) for i, u in enumerate(UPDATES))
+    return layout('Home', f"""<section class="hero">
+{hero_wall()}
+<div class="hero-shade"></div>
+<div class="hero-inner wrap">
+<div class="hero-copy">
+<h1>{grad('Original slot games,')}<br>art and animation</h1>
+<p>For casino operators, aggregators and game studios</p>
+<div class="hero-actions"><a class="btn big" href="games/{FIRST_DEMO['slug']}.html#demo">Play a demo{PLAY}</a><a class="btn big line" href="games.html">Explore games{UPRIGHT}</a></div>
 </div>
-<div class="center reveal"><a class="btn big" href="games.html">See all games</a></div>
+{now_card()}
+</div>
+<a class="scroll-cue" href="#spotlight"><span class="sr-only">Scroll to the games</span><i></i></a>
+</section>
+
+<section class="sec wrap" id="spotlight">
+{sec_head('Games in the ' + grad('spotlight'), 'Original slot games built by our own team, from the first sketch to a playable demo. Every title is available for licensing or acquisition.', ('View all games', 'games.html'))}
+<div class="card-grid">
+{spotlight}
 </div>
 </section>
 
-{studio_tabs()}
+<section class="sec wrap">
+<div class="why">
+<div class="why-head reveal">
+<h2>Why partners choose<br>{grad('to work with us')}</h2>
+<p>Kiyaan Gaming is led by senior specialists in slot art direction and animation. We focus on slot games only, so the whole team understands how a slot is designed, animated and built.</p>
+</div>
+<div class="why-panel reveal">
+<div class="why-list">
+<div><span>{icon('layers')}Original games</span><strong>{len(REAL)} titles</strong></div>
+<div><span>{icon('play')}Playable demos</span><strong>{len(DEMOS)} in the browser</strong></div>
+<div><span>{icon('brush')}New concepts</span><strong>{len(CONCEPTS)} in the studio</strong></div>
+</div>
+<div class="why-card">
+<p class="why-card-title">Kiyaan Gaming</p>
+<ul>
+<li>{icon('check', 16)}Senior slot art direction</li>
+<li>{icon('check', 16)}Spine 2D animation, ready for development</li>
+<li>{icon('check', 16)}Games for licensing or acquisition</li>
+</ul>
+<a class="btn white" href="contact.html">Become a partner{UPRIGHT}</a>
+</div>
+</div>
+<div class="why-points">
+<div class="glass reveal" style="--i:0"><span class="ico">{icon('clock')}</span><h3>From brief to handoff</h3><p>We learn your theme, audience, market and technical requirements, then take the game all the way to files your team can use.</p></div>
+<div class="glass reveal" style="--i:1"><span class="ico">{icon('film')}</span><h3>Reviewed in stages</h3><p>We agree the look of the game with you before animation begins, then bring the approved art to life and review it with you in stages.</p></div>
+<div class="glass reveal" style="--i:2"><span class="ico">{icon('box')}</span><h3>Ready for your developers</h3><p>We deliver game art and Spine 2D animation in organised files, and stay available while your developers integrate them.</p></div>
+</div>
+</div>
+</section>
 
-{cta()}""", body_class='home')
+<section class="sec features-band">
+<div class="wrap">{sec_head('Game features that<br>' + grad('keep players spinning'), 'Expanding symbols, multiplier wilds, symbol upgrades and jackpots. Each one is built into our games, not added as an afterthought.', ('View all features', 'features.html'))}</div>
+<div class="marquee reveal"><div class="marquee-track">{tiles}{tiles.replace('class="ftile glass"', 'class="ftile glass" aria-hidden="true" tabindex="-1"')}</div></div>
+</section>
+
+<section class="sec partners-band">
+<div class="partners-bg" aria-hidden="true"><img src="media/{LGT}screen-free-spins.webp" alt="" loading="lazy"></div>
+<div class="wrap">
+<div class="partners-top">
+<div class="partners-copy reveal">
+<h2>Made for your lobby<br>{grad('and your studio')}</h2>
+<p>Operators and aggregators can license or acquire our games. Studios can bring us in to produce a complete game package, or to add art and animation capacity to their own team.</p>
+<a class="btn" href="partners.html">Become a partner{UPRIGHT}</a>
+</div>
+<div class="fan reveal" aria-hidden="true">{fan}</div>
+</div>
+<div class="partners-points glass reveal">
+<div><span class="ico">{icon('layers')}</span><strong>Games to license</strong><small>Licensing or acquisition</small></div>
+<div><span class="ico">{icon('box')}</span><strong>Complete game packages</strong><small>Art, animation and files</small></div>
+<div><span class="ico">{icon('film')}</span><strong>Spine 2D animation</strong><small>Symbols, wins and features</small></div>
+<div><span class="ico">{icon('team')}</span><strong>Extra team capacity</strong><small>Working inside your schedule</small></div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<div class="updates-head reveal">
+<div><h2>{grad('Latest updates')} from<br>the studio</h2><p>New demos, games in development and concept art. <a class="text-link" href="updates.html">See all updates {UPRIGHT}</a></p></div>
+<div class="row-nav"><button type="button" class="round" data-row="-1" aria-label="Scroll updates back">{LEFT}</button><button type="button" class="round" data-row="1" aria-label="Scroll updates forward">{RIGHT}</button></div>
+</div>
+<div class="ucard-row">
+{updates}
+</div>
+</section>""", body_class='home')
 
 
 def games():
-    upcoming = next((g for g in GAMES if not g['demo'] and not g['placeholder']), None)
-    rest = [g for g in GAMES if g is not upcoming]
-    tiles = '\n'.join(tile(g, i=i) for i, g in enumerate(rest))
-    feature = ''
-    if upcoming:
-        feature = f"""<a class="upcoming reveal" href="games/{upcoming['slug']}.html" style="--glow:{glow(upcoming)}" data-name="{upcoming['title'].lower()}" data-order="{GAMES.index(upcoming)}" data-demo="0">
-<span class="ribbon soon">{upcoming['status']}</span>
-<img src="media/{upcoming['banner_art']['small']}" alt="{upcoming['title']}" width="1200" height="515" loading="lazy">
-<span class="upcoming-text"><strong>{upcoming['title']}</strong><span>{upcoming.get('tagline', '')}</span></span>
-<span class="btn">Find out more</span>
-</a>"""
-    return layout('Games', f"""<h1 class="sr-only">Games</h1>
-{stage()}
-
-<section class="lobby wrap" aria-label="All games">
-<div class="lobby-bar reveal">
-<label class="find">{SEARCH}<span class="sr-only">Find a game</span><input type="search" id="find-game" placeholder="Find a game" autocomplete="off"></label>
-<label class="sort"><span class="sr-only">Sort games</span><select id="sort-games">
-<option value="order">Newest</option>
-<option value="name">A to Z</option>
-<option value="demo">Playable demos first</option>
-</select></label>
+    themes = sorted({fact(g, 'Theme') for g in REAL})
+    theme_opts = ''.join(f'<option>{t}</option>' for t in themes + ['Concept'])
+    status_opts = ''.join(f'<option>{s}</option>' for s in dict.fromkeys(g['status'] for g in GAMES))
+    cards = '\n'.join(gcard(g, i=i, big=(i == 0)) for i, g in enumerate(GAMES))
+    return layout('Games', f"""<section class="page-top wrap">
+{crumbs([('Games', '')])}
+<h1>Games at {grad('Kiyaan')}</h1>
+<p class="lede">Original slot games from our studio, each one available for licensing or acquisition. Play the demos in your browser, or explore the art behind each game.</p>
+<div class="filters">
+<label class="select"><span class="sr-only">Theme</span><select id="f-theme"><option value="">All themes</option>{theme_opts}</select></label>
+<label class="select"><span class="sr-only">Status</span><select id="f-status"><option value="">All games</option>{status_opts}</select></label>
+<label class="find">{SEARCH}<span class="sr-only">Search games</span><input type="search" id="f-search" placeholder="Search games" autocomplete="off"></label>
 </div>
-<div class="lobby-grid">
-{feature}
-{tiles}
-</div>
-<p class="lobby-empty" hidden>No games match that search.</p>
 </section>
-
-{cta()}""", active='games', body_class='games-page')
+<section class="wrap sec-tight">
+<div class="card-grid lobby">
+{cards}
+</div>
+<p class="empty" hidden>No games match. Try another theme or search.</p>
+</section>""", active='games')
 
 
 def game_page(game):
     root = '../'
-    others = '\n'.join(tile(g, root, i) for i, g in enumerate(g for g in GAMES if g is not game))
-    tag_cls = 'tag live' if game['demo'] else 'tag'
-    demo_btn = f'<a class="btn" href="#demo" data-demo-start>{PLAY}Play demo</a>' if game['demo'] else ''
-    enquire_cls = 'arrow-link' if game['demo'] else 'btn'
-    enquire_tail = f' {ARROW}' if game['demo'] else ''
-    facts = '\n'.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in game.get('facts', DEFAULT_FACTS))
-    note = '<p class="note">Placeholder title and artwork.</p>' if game['placeholder'] else ''
+    g = game
+    similar = [x for x in REAL if x is not g] + [x for x in CONCEPTS if x is not g]
+    sim = '\n'.join(gcard(x, root, i) for i, x in enumerate(similar[:4]))
+    art = g.get('banner_art')
+    if art:
+        hero = f"""<section class="game-hero">
+<img src="{root}media/{art['src']}" srcset="{root}media/{art['small']} 1200w, {root}media/{art['src']} 2400w" sizes="100vw" alt="{art['alt']}" width="2400" height="1029">
+<div class="game-hero-text"><h1 class="sr-only">{g['title']}</h1><p>{g['status']} · {fact(g, 'Theme')}</p>"""
+    else:
+        hero = f"""<section class="game-hero plain">
+<div class="game-hero-bg" style="background-image:url('{root}media/{g['thumb']}')"></div>
+<img class="game-hero-tile" src="{root}media/{g['thumb']}" alt="{art_alt(g)}" width="600" height="800">
+<div class="game-hero-text"><h1>{g['title']}</h1><p>{g['status']}</p>"""
+    if g['demo']:
+        actions = f'<a class="btn big" href="#demo" data-demo-start>Play demo{PLAY}</a><a class="btn big line" href="#about">Explore{DOWN}</a>'
+    else:
+        actions = f'<a class="btn big" href="{root}contact.html?game={g["slug"]}">Enquire{UPRIGHT}</a><a class="btn big line" href="#about">Explore{DOWN}</a>'
+    hero += f'<div class="hero-actions center">{actions}</div></div>\n</section>'
+
+    rows = [('Category', fact(g, 'Type', 'Video slot'), 'tag'), ('Layout', fact(g, 'Layout', '[Reels and rows]'), 'reels'),
+            ('Theme', fact(g, 'Theme', '[Theme]'), 'theme'), ('Features', fact(g, 'Features', '[Main features]'), 'star'),
+            ('Availability', fact(g, 'Availability', 'Licensing or acquisition'), 'layers'),
+            ('Demo', f'Playable, about {demo_mb(g)} MB' if g['demo'] else ('In development' if not g['placeholder'] else 'Not yet'), 'play')]
+    spec = '\n'.join(f'<div><dt>{icon(ic, 15)}{k}</dt><dd>{v}</dd></div>' for k, v, ic in rows)
+    if g['demo']:
+        media = f"""<div class="demo-frame" id="demo" data-src="{root}{g['demo']}" data-title="{g['title']} demo">
+<img src="{root}media/{g['demo_poster']}" alt="" loading="lazy">
+<div class="demo-start">
+<button class="btn" type="button" data-demo-start>Play demo{PLAY}</button>
+<span>Free demo. No real money, no wagering. About {demo_mb(g)} MB.</span>
+</div>
+</div>
+<a class="text-link" href="{root}{g['demo']}" target="_blank" rel="noopener">Open the demo full screen {UPRIGHT}</a>"""
+        side_btn = f'<a class="btn" href="#demo" data-demo-start>Play demo{PLAY}</a><a class="btn line" href="{root}contact.html?game={g["slug"]}">Enquire about this game{UPRIGHT}</a>'
+    elif g.get('screens'):
+        media = f'<div class="media-frame"><img src="{root}media/{g["screens"][0][0]}" alt="{g["screens"][0][1]}" loading="lazy"></div>'
+        side_btn = f'<a class="btn" href="{root}contact.html?game={g["slug"]}">Enquire about this game{UPRIGHT}</a>'
+    else:
+        media = f'<div class="media-frame tile-frame"><img src="{root}media/{g["thumb"]}" alt="{art_alt(g)}" loading="lazy"></div>'
+        side_btn = f'<a class="btn" href="{root}contact.html?game={g["slug"]}">Enquire about this game{UPRIGHT}</a>'
+    note = '<p class="note">Placeholder title and artwork.</p>' if g['placeholder'] else ''
+    game_feats = [f for f in FEATURES if g['slug'] in f[4]]
+    feats = ''
+    if game_feats:
+        fl = '\n'.join(f'<a class="fcard glass reveal" href="{root}features.html#{f[0]}" style="--i:{i % 4}"><img src="{root}media/{f[2]}" alt="" loading="lazy"><h3>{f[1]}</h3><p>{f[3]}</p></a>'
+                       for i, f in enumerate(game_feats))
+        feats = f"""<section class="sec wrap">
+{sec_head('Game ' + grad('features'), 'What makes ' + g['title'] + ' play the way it does.')}
+<div class="fcard-grid">
+{fl}
+</div>
+</section>"""
     gallery = ''
-    if game.get('screens') or game.get('symbols'):
-        screens = '\n'.join(f'<img src="{root}media/{f}" alt="{a}" loading="lazy">' for f, a in game.get('screens', []))
+    if g.get('screens') or g.get('symbols'):
+        screens = '\n'.join(f'<img src="{root}media/{f}" alt="{a}" loading="lazy">' for f, a in g.get('screens', []))
         symbols = '\n'.join(f'<figure><img src="{root}media/{f}" alt="" loading="lazy"><figcaption>{a}</figcaption></figure>'
-                            for f, a in game.get('symbols', []))
-        gallery = f"""
-<section class="wrap gallery-block">
-<div class="section-head"><h2>Game art</h2></div>
-<div class="screens">
+                            for f, a in g.get('symbols', []))
+        gallery = f"""<section class="sec wrap">
+{sec_head('Game ' + grad('art'), 'Screens and symbols from ' + g['title'] + '.')}
+<div class="screens reveal">
 {screens}
 </div>
-<div class="symbols">
+<div class="symbols reveal">
 {symbols}
 </div>
-</section>
-"""
-    # The demo loads only when asked, so the game page stays light.
-    demo = f"""
-<section class="wrap" id="demo" style="padding-bottom: clamp(48px, 5vw, 72px)">
-<div class="section-head">
-<h2>Demo</h2>
-<a class="arrow-link quiet" href="{root}{game['demo']}" target="_blank" rel="noopener">Open full screen {ARROW}</a>
+</section>"""
+    return layout(g['title'], f"""{hero}
+<div class="wrap">{crumbs([('Games', 'games.html'), (g['title'], '')], root)}</div>
+<section class="sec wrap" id="about">
+<div class="describe">
+<div class="describe-media reveal">
+{media}
 </div>
-<div class="demo-frame" data-src="{root}{game['demo']}" data-title="{game['title']} demo">
-<img src="{root}media/{game['demo_poster']}" alt="" loading="lazy">
-<div class="demo-start">
-<button class="btn" type="button" data-demo-start>{PLAY}Play demo</button>
-<span>Free demo. No real money, no wagering. About {demo_mb(game)} MB.</span>
-</div>
-</div>
-</section>
-""" if game['demo'] else ''
-    return layout(game['title'], f"""<div class="wrap">
-<p class="crumbs"><a href="{root}games.html">Games</a> / {game['title']}</p>
-<section class="game-detail">
-<div class="art"><img src="{root}media/{game['thumb']}" alt="{art_alt(game)}"></div>
-<div class="info">
-<span class="{tag_cls}">{game['status']}</span>
-<h1>{game['title']}</h1>
-<p class="lede">{game.get('tagline', TAGLINE)}</p>
-<dl class="facts">
-{facts}
+<div class="describe-text reveal">
+<h2>Game {grad('description')}</h2>
+<p class="lede">{g.get('tagline', TAGLINE)}</p>
+<dl class="spec">
+{spec}
 </dl>
-<div class="actions">
-{demo_btn}
-<a class="{enquire_cls}" href="{root}contact.html?game={game['slug']}">Enquire about this game{enquire_tail}</a>
-</div>
+<div class="hero-actions">{side_btn}</div>
 {note}
 </div>
+</div>
 </section>
-</div>
-{gallery}{demo}
-<section class="band">
-<div class="section wrap">
-<div class="section-head">
-<h2>More games</h2>
-<a class="arrow-link quiet" href="{root}games.html">All games {ARROW}</a>
-</div>
-<div class="lobby-grid compact">
-{others}
-</div>
+{feats}
+{gallery}
+<section class="sec wrap">
+<div class="row-head reveal"><h2>Similar {grad('games')}</h2><a class="text-link" href="{root}games.html">View all games {UPRIGHT}</a></div>
+<div class="card-grid">
+{sim}
 </div>
 </section>""", root=root, active='games')
 
 
+def features_page():
+    float_tiles = ''.join(f'<a class="float-tile glass" href="#{f[0]}" style="--n:{i}"><img src="media/{f[2]}" alt="" loading="lazy"><span>{f[1]}</span></a>'
+                          for i, f in enumerate(FEATURES[:8]))
+    rows = []
+    for i, (slug, name, img, text, games) in enumerate(FEATURES):
+        used = ''.join(f'<a href="games/{s}.html"><img src="media/{BY_SLUG[s]["thumb"]}" alt="" loading="lazy">{BY_SLUG[s]["title"]}</a>' for s in games)
+        rows.append(f"""<article class="feature-row glass reveal" id="{slug}" style="--i:{i % 2}">
+<div class="feature-art"><img src="media/{img}" alt="" loading="lazy"></div>
+<div class="feature-copy"><span class="num">{i + 1:02d}</span><h3>{name}</h3><p>{text}</p>
+<div class="used"><small>Seen in</small>{used}</div></div>
+</article>""")
+    return layout('Features', f"""<section class="features-hero">
+<div class="wrap">
+{crumbs([('Features', '')])}
+<div class="features-hero-copy">
+<h1>Features &amp; {grad('mechanics')}</h1>
+<p class="lede">A familiar feature can feel completely different from one game to the next. Here is how our games put features together, and where you can play them.</p>
+<a class="btn" href="#list">Explore the features{DOWN}</a>
+</div>
+</div>
+<div class="float-field" aria-hidden="true">
+<img class="float-center" src="media/brand/kiyaan-gaming-logo-320.webp" alt="" width="320" height="336">
+{float_tiles}
+</div>
+</section>
+<section class="sec wrap" id="list">
+{sec_head('Every feature, ' + grad('in play'), str(len(FEATURES)) + ' features across our games. Each one links to the games where you can see it working.')}
+<div class="feature-list">
+{chr(10).join(rows)}
+</div>
+</section>""", active='features')
+
+
 def studio():
-    return layout('Studio', f"""<section class="page-head wrap">
-<h1>A specialist studio for slot games.</h1>
+    orbit = ''.join(f'<img src="media/{g["thumb"]}" alt="" loading="lazy" style="--n:{i}">' for i, g in enumerate(REAL))
+    steps = [('Brief', 'We learn your theme, audience, market and technical requirements.'),
+             ('Concept and art', 'We develop the look of the game and agree it with you before animation begins.'),
+             ('Animation', 'We bring the approved art to life and review it with you in stages.'),
+             ('Handoff', 'We deliver files your developers can use straight away, and stay available while they integrate them.')]
+    step_html = '\n'.join(f'<li class="glass reveal" style="--i:{i}"><span class="num">{i + 1:02d}</span><h3>{t}</h3><p>{p}</p></li>' for i, (t, p) in enumerate(steps))
+    stats = [(len(REAL), 'Original games', 'layers'), (len(DEMOS), 'Playable demos', 'play'),
+             (len(CONCEPTS), 'Concepts in the studio', 'brush'), (len(FEATURES), 'Game features', 'star')]
+    stat_html = '\n'.join(f'<div class="stat glass reveal" style="--i:{i}"><span class="ico">{icon(ic)}</span><strong data-count="{n}">{n}</strong><span>{t}</span></div>' for i, (n, t, ic) in enumerate(stats))
+    return layout('Studio', f"""<section class="studio-hero wrap">
+{crumbs([('Studio', '')])}
+<div class="studio-hero-grid">
+<div class="reveal">
+<h1>Every symbol drawn.<br>{grad('Every win animated.')}</h1>
 <p class="lede">Kiyaan Gaming is a slot game studio based in India. We create original slot games, and we offer our team to game studios around the world as a production partner.</p>
-</section>
-
-<section class="band">
-<div class="block wrap">
-<h2>What we do</h2>
-<div class="cols">
-<div>
-<h3>Original games</h3>
-<p>We design and build our own slot games, from the first idea to a playable prototype. Each game on this site is available for licensing or acquisition.</p>
 </div>
-<div>
-<h3>Production partner</h3>
-<p>Studios can bring us in to produce a complete game package or to add capacity to their own team. We deliver game art and Spine 2D animation in organised files that are ready for development.</p>
-</div>
+<div class="studio-art reveal" aria-hidden="true">
+<div class="studio-card glass"><img src="media/brand/kiyaan-gaming-logo-320.webp" alt=""></div>
+<img class="s1" src="media/{NYC}symbol-pig.webp" alt="">
+<img class="s2" src="media/{XD}symbol-santa.webp" alt="">
+<img class="s3" src="media/{LGT}symbol-outlaw.webp" alt="">
+<img class="s4" src="media/{RP}symbol-collect.webp" alt="">
 </div>
 </div>
 </section>
 
-<section class="band">
-<div class="block wrap">
-<h2>How we work</h2>
-<ol class="steps">
-<li><span class="num">01</span><h3>Brief</h3><p>We learn your theme, audience, market and technical requirements.</p></li>
-<li><span class="num">02</span><h3>Concept and art</h3><p>We develop the look of the game and agree it with you before animation begins.</p></li>
-<li><span class="num">03</span><h3>Animation</h3><p>We bring the approved art to life and review it with you in stages.</p></li>
-<li><span class="num">04</span><h3>Handoff</h3><p>We deliver files your developers can use straight away, and stay available while they integrate them.</p></li>
+<section class="sec wrap">
+{sec_head('Kiyaan ' + grad('overview'), 'We focus on slot games only, so the whole team understands how a slot is designed, animated and built.')}
+<div class="overview">
+<div class="orbit reveal" aria-hidden="true"><div class="orbit-ring"></div><img class="orbit-logo" src="media/brand/kiyaan-gaming-logo-320.webp" alt="">{orbit}</div>
+<div class="overview-cards">
+<div class="glass reveal"><h3>Original games</h3><p>We design and build our own slot games, from the first idea to a playable prototype. Each game on this site is available for licensing or acquisition.</p></div>
+<div class="glass reveal" style="--i:1"><h3>Production partner</h3><p>Studios can bring us in to produce a complete game package or to add capacity to their own team. We deliver game art and Spine 2D animation in organised files that are ready for development.</p></div>
+<div class="glass reveal" style="--i:2"><h3>Leadership</h3><p>Kiyaan Gaming is led by senior specialists in slot art direction and animation. Experienced leadership oversees every project, from the first brief to the final delivery.</p></div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+{sec_head('How we ' + grad('work'), 'Four steps from your brief to files your developers can use.')}
+<ol class="flow">
+{step_html}
 </ol>
+</section>
+
+<section class="sec wrap">
+<div class="row-head reveal"><h2>Kiyaan {grad('in numbers')}</h2></div>
+<div class="stats">
+{stat_html}
 </div>
 </section>
 
-<section class="band">
-<div class="block wrap">
-<h2>Leadership</h2>
-<div class="prose">
-<p>Kiyaan Gaming is led by senior specialists in slot art direction and animation. Experienced leadership oversees every project, from the first brief to the final delivery.</p>
-<p>We focus on slot games only, so the whole team understands how a slot is designed, animated and built.</p>
-</div>
-</div>
-</section>
-
-<section class="band">
-<div class="block wrap">
-<h2>Where we are going</h2>
-<ol class="steps">
+<section class="sec wrap">
+<div class="vision glass reveal">
+<h2>Where we are {grad('going')}</h2>
+<ol class="timeline">
 <li><span class="num">Today</span><h3>Games and production</h3><p>Original slot games, and art and animation production for partner studios.</p></li>
 <li><span class="num">Next</span><h3>Co-development</h3><p>Building slot games together with partner studios.</p></li>
 <li><span class="num">Later</span><h3>Our own library</h3><p>A growing library of Kiyaan slot games and brands.</p></li>
 </ol>
+<a class="btn" href="contact.html">Talk to the studio{UPRIGHT}</a>
+</div>
+</section>""", active='studio')
+
+
+def partners():
+    showcase = '\n'.join(gcard(g, i=i) for i, g in enumerate(REAL))
+    return layout('For partners', f"""<section class="page-top wrap">
+{crumbs([('For partners', '')])}
+<h1>A place in your lobby.<br>{grad('A team in your studio.')}</h1>
+<p class="lede">License or acquire our original slot games, or bring our team into your next production. Either way, you work with senior slot specialists from the first brief.</p>
+</section>
+
+<section class="sec-tight wrap">
+<div class="two-cards">
+<article class="pcard glass reveal">
+<span class="ico">{icon('layers')}</span>
+<h2>For operators and aggregators</h2>
+<p>Every game on this site is available for licensing or acquisition. Play the demos, then tell us which games fit your lobby.</p>
+<ul><li>{icon('check', 16)}{len(REAL)} original games, {len(DEMOS)} playable now</li><li>{icon('check', 16)}Licensing or acquisition</li><li>{icon('check', 16)}Art and screens for every title</li></ul>
+<div class="hero-actions"><a class="btn" href="games.html">See the games{UPRIGHT}</a><a class="btn line" href="contact.html">Ask about a game</a></div>
+</article>
+<article class="pcard glass reveal" style="--i:1">
+<span class="ico">{icon('team')}</span>
+<h2>For game studios</h2>
+<p>Bring us in to produce a complete game package, or to add capacity to your own team.</p>
+<ul><li>{icon('check', 16)}Game art and Spine 2D animation</li><li>{icon('check', 16)}Organised files, ready for development</li><li>{icon('check', 16)}Reviewed with you in stages</li></ul>
+<div class="hero-actions"><a class="btn" href="contact.html">Start a project{UPRIGHT}</a><a class="btn line" href="studio.html">About the studio</a></div>
+</article>
 </div>
 </section>
 
-<div style="padding-top: clamp(24px, 3vw, 40px)">
-{cta()}
-</div>""", active='studio')
+<section class="sec wrap">
+{sec_head('Games ready for ' + grad('your lobby'), 'Start with the titles that are playable today.')}
+<div class="card-grid">
+{showcase}
+</div>
+</section>
+
+<section class="sec wrap">
+<div class="fit glass reveal">
+<div><h2>Find your {grad('next fit.')}</h2><p>Get a feel for the gameplay, look closely at the art and the features, then let us know what you need.</p></div>
+<div class="hero-actions"><a class="btn" href="games.html">Explore all games{UPRIGHT}</a><a class="btn line" href="contact.html">Become a partner</a></div>
+</div>
+</section>""", active='partners')
+
+
+def updates_page():
+    focus = UPDATES[0]
+    g = BY_SLUG[focus[0]]
+    rest = '\n'.join(update_card(u, i=i) for i, u in enumerate(UPDATES[1:]))
+    return layout('Updates', f"""<section class="page-top wrap">
+{crumbs([('Updates', '')])}
+<h1>Updates &amp; {grad('releases')}</h1>
+<p class="lede">New demos, games in development and a closer look at what the studio is working on.</p>
+</section>
+<section class="sec-tight wrap">
+<a class="focus glass reveal" href="games/{g['slug']}.html#demo">
+<img src="media/{g['banner_art']['small']}" alt="" loading="lazy">
+<div><span class="ucat">In focus · {focus[1]}</span><h2>{focus[2]}</h2><p>{focus[3]}</p><span class="btn sm">Play the demo{PLAY}</span></div>
+</a>
+<div class="ucard-grid">
+{rest}
+</div>
+</section>""", active='updates')
 
 
 def contact():
     options = '\n'.join(f'<option value="{g["slug"]}">{g["title"]}</option>' for g in GAMES)
-    return layout('Contact', f"""<section class="page-head wrap">
-<h1>Get in touch</h1>
-<p class="lede">Tell us about your project, or ask about one of our games. We reply to every enquiry.</p>
-</section>
-
-<section class="wrap">
-<div class="contact-grid">
-<form id="enquiry-form" novalidate>
-<div class="row">
-<div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-<div class="field"><label for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization"></div>
+    return layout('Contact', f"""<section class="wrap contact-page">
+{crumbs([('Contact us', '')])}
+<div class="contact-box glass">
+<div class="contact-copy">
+<h1>{grad('Good games')} start with the right brief.</h1>
+<p class="lede">Which game caught your eye? What does your next project need? Tell us, and we will get into the details.</p>
+<p class="fit-line">Let's find the right fit.</p>
+<div class="contact-info">
+<p class="small">Write to the studio</p>
+<a href="mailto:{EMAIL}">{icon('mail', 16)}{EMAIL}</a>
+<p class="small">Studio</p>
+<p>{icon('pin', 16)}Kiyaan Gaming Studio Team, [City], India</p>
 </div>
-<div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-<div class="row">
-<div class="field"><label for="interest">I am interested in</label>
+</div>
+<form id="enquiry-form" class="contact-form" novalidate>
+<div class="field"><label for="interest">What's your next move?</label>
 <select id="interest" name="interest">
+<option value="game">License or buy one of your games</option>
 <option value="production">Art and animation production</option>
-<option value="game">Licensing or buying a game</option>
 <option value="partnership">Partnership or investment</option>
 <option value="other">Something else</option>
 </select></div>
+<div class="row">
+<div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required placeholder="Your name"></div>
+<div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+</div>
+<div class="row">
+<div class="field"><label for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization" placeholder="Company name"></div>
 <div class="field"><label for="game">Game (optional)</label>
 <select id="game" name="game">
 <option value="">No specific game</option>
 {options}
 </select></div>
 </div>
-<div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
-<button class="btn" type="submit">Send enquiry</button>
+<div class="field"><label for="message">A little context</label><textarea id="message" name="message" required placeholder="What are you looking for?"></textarea></div>
+<button class="btn wide" type="submit">Send enquiry{UPRIGHT}</button>
 <p class="form-status" id="form-status" role="status" tabindex="-1" hidden>This is a draft preview, so the form is not connected yet and nothing was sent. Please email <a href="mailto:{EMAIL}">{EMAIL}</a> instead.</p>
 </form>
-<aside>
-<div><h2>Email</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-<div><h2>Studio</h2><p>Kiyaan Gaming Studio Team<br>[City], India</p></div>
-</aside>
 </div>
 </section>""", active='contact')
 
 
 def privacy():
-    return layout('Privacy Policy', f"""<section class="page-head wrap">
-<h1>Privacy Policy</h1>
+    return layout('Privacy Policy', f"""<section class="page-top wrap">
+{crumbs([('Privacy Policy', '')])}
+<h1>Privacy {grad('Policy')}</h1>
 <p class="lede">The full privacy policy will be added here before the site launches.</p>
 </section>
-<section class="wrap" style="padding-bottom: clamp(64px, 6.8vw, 96px)">
-<div class="prose">
+<section class="sec-tight wrap">
+<div class="prose glass">
 <p>This draft preview does not collect or store any personal information. The contact form is not connected and does not send anything.</p>
-<p>Questions: <a href="mailto:{EMAIL}" style="color: var(--accent)">{EMAIL}</a></p>
+<p>Questions: <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 </section>""")
 
 
 def main():
     (OUT / 'games').mkdir(parents=True, exist_ok=True)
-    pages = {'index.html': home(), 'games.html': games(), 'studio.html': studio(),
-             'contact.html': contact(), 'privacy.html': privacy()}
+    pages = {'index.html': home(), 'games.html': games(), 'features.html': features_page(), 'studio.html': studio(),
+             'partners.html': partners(), 'updates.html': updates_page(), 'contact.html': contact(), 'privacy.html': privacy()}
     for game in GAMES:
         pages[f"games/{game['slug']}.html"] = game_page(game)
     # Each page links styles.css and site.js with ?v=<content hash>, so a browser never

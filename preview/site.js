@@ -45,106 +45,120 @@
   for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', start);
 })();
 
-// Header: on phones the menu opens from the menu button and closes with Escape.
+var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ROOT = document.documentElement;
+
+// Loading screen. First visit: the bar follows the pictures and fonts as they download, then the logo
+// appears and the page fades in. Later pages (same visit) show the logo briefly.
 (function () {
-  var btn = document.querySelector('.menu-toggle');
-  var menu = document.getElementById('site-menu');
-  if (!btn || !menu) return;
-  function set(open) {
-    btn.setAttribute('aria-expanded', String(open));
-    menu.classList.toggle('open', open);
+  var loader = document.querySelector('.loader');
+  if (!loader) { ROOT.classList.add('loaded'); return; }
+  var quick = ROOT.classList.contains('quick') || REDUCED;
+  var fill = loader.querySelector('.loader-bar');
+  var pct = loader.querySelector('.loader-pct');
+  var shown = 0, target = 0, done = false;
+  function finish() {
+    if (done) return; done = true;
+    try { sessionStorage.setItem('kg-loaded', '1'); } catch (e) {}
+    if (quick) { setTimeout(function () { ROOT.classList.add('loaded'); }, 350); return; }
+    loader.classList.add('reveal-logo');
+    setTimeout(function () { ROOT.classList.add('loaded'); }, 900);
   }
-  btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  if (quick) {
+    if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish);
+    setTimeout(finish, 2500);
+    return;
+  }
+  // Count the pictures that load straight away (not the lazy ones further down the page).
+  var imgs = Array.prototype.filter.call(document.images, function (im) { return im.loading !== 'lazy' && !loader.contains(im); });
+  var total = imgs.length + 1, got = 0;
+  function tick() { got++; target = Math.min(100, Math.round(got / total * 100)); }
+  imgs.forEach(function (im) {
+    if (im.complete) tick(); else { im.addEventListener('load', tick); im.addEventListener('error', tick); }
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick); else tick();
+  (function step() {
+    if (shown < target) shown = Math.min(target, shown + Math.max(1, Math.round((target - shown) / 6)));
+    loader.style.setProperty('--p', shown + '%');
+    if (pct) pct.textContent = shown + '%';
+    if (shown >= 100) { setTimeout(finish, 250); return; }
+    requestAnimationFrame(step);
+  })();
+  window.addEventListener('load', function () { target = 100; });
+  setTimeout(function () { target = 100; }, 5000);
 })();
 
-var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Banner slideshow (home and games pages). Changes every 10 seconds. A new slide opens as a growing
-// circle from the side it comes from. Pauses while pointed at or focused, while the tab is hidden, or
-// with the pause button. Starts paused for reduced motion.
+// Moving to another page of the site: the logo screen fades in first, then the next page opens.
 (function () {
-  var stage = document.querySelector('.stage');
-  if (!stage) return;
-  var slides = stage.querySelectorAll('.slide');
-  var dots = stage.querySelectorAll('.stage-nav .dot');
-  var pauseBtn = stage.querySelector('.stage-pause');
-  var interval = Number(stage.getAttribute('data-interval')) || 10000;
-  var current = 0, timer = null, hovering = false, busy = false;
-  var stopped = REDUCED;
-  var PAUSE = pauseBtn ? pauseBtn.innerHTML : '';
-  var PLAY = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8L10.4 6z"/></svg>';
-  if (slides.length < 2) return;
-  var circles = window.CSS && CSS.supports && CSS.supports('clip-path', 'circle(10% at 0 0)');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== '_self') return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || /^(mailto|tel):/.test(a.href)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    if (!/\.html$|\/$/.test(url.pathname)) return;
+    e.preventDefault();
+    ROOT.classList.add('leaving');
+    setTimeout(function () { location.href = a.href; }, REDUCED ? 0 : 260);
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { ROOT.classList.remove('leaving'); ROOT.classList.add('loaded'); } });
+})();
 
-  function mark(n) {
-    for (var i = 0; i < dots.length; i++) {
-      if (i === n) dots[i].setAttribute('aria-current', 'true'); else dots[i].removeAttribute('aria-current');
-    }
+// Header: turns solid once the page scrolls. The Menu button opens the navigation panel.
+(function () {
+  var header = document.querySelector('.site-header');
+  if (!header) return;
+  function onScroll() { header.classList.toggle('solid', window.scrollY > 24 || !document.body.classList.contains('home')); }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  var btn = header.querySelector('.menu-btn'), panel = document.getElementById('site-menu');
+  if (!btn || !panel) return;
+  var label = btn.querySelector('.menu-label');
+  function set(open) {
+    btn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+    header.classList.toggle('menu-open', open);
+    if (open) { header.classList.add('solid'); var first = panel.querySelector('a'); if (first) first.focus(); }
+    else onScroll();
   }
-  function show(n, from) {
-    n = (n + slides.length) % slides.length;
-    if (n === current || busy) return;
-    var old = slides[current], next = slides[n];
-    current = n; mark(n);
-    if (REDUCED || !circles) {
-      old.classList.remove('is-active'); next.classList.add('is-active');
-      return;
-    }
-    busy = true;
-    var x = from === 'left' ? '0%' : '100%';
-    next.style.transition = 'none';
-    next.style.clipPath = 'circle(0% at ' + x + ' 50%)';
-    next.classList.add('is-entering');
-    next.getBoundingClientRect();
-    next.style.transition = 'clip-path 0.9s cubic-bezier(.6, 0, .2, 1)';
-    next.style.clipPath = 'circle(150% at ' + x + ' 50%)';
-    var done = false;
-    function finish() {
-      if (done) return; done = true;
-      old.classList.remove('is-active');
-      next.classList.add('is-active'); next.classList.remove('is-entering');
-      next.style.transition = ''; next.style.clipPath = '';
-      busy = false;
-    }
-    next.addEventListener('transitionend', finish, { once: true });
-    setTimeout(finish, 1100);
+  btn.addEventListener('click', function () { set(panel.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
+  document.addEventListener('click', function (e) { if (!panel.hidden && !header.contains(e.target)) set(false); });
+})();
+
+// Home: the "Now playable" card steps through the demos (by itself every 6 seconds, or with the arrows).
+(function () {
+  var card = document.querySelector('.now-card');
+  if (!card) return;
+  var items = card.querySelectorAll('.now-item'), count = card.querySelector('.now-count');
+  var n = 0, timer = null;
+  function show(k) {
+    n = (k + items.length) % items.length;
+    for (var i = 0; i < items.length; i++) items[i].hidden = i !== n;
+    if (count) count.textContent = (n + 1) + ' / ' + items.length;
   }
-  function schedule() {
-    clearTimeout(timer);
-    if (!stopped && !hovering && !document.hidden) timer = setTimeout(function () { show(current + 1, 'right'); schedule(); }, interval);
-  }
-  function setStopped(v) {
-    stopped = v;
-    if (pauseBtn) {
-      pauseBtn.innerHTML = v ? PLAY : PAUSE;
-      pauseBtn.setAttribute('aria-label', v ? 'Play slideshow' : 'Pause slideshow');
-    }
-    schedule();
-  }
-  for (var i = 0; i < dots.length; i++) {
-    (function (n) { dots[n].addEventListener('click', function () { show(n, n < current ? 'left' : 'right'); schedule(); }); })(i);
-  }
-  stage.querySelector('.stage-arrow.prev').addEventListener('click', function () { show(current - 1, 'left'); schedule(); });
-  stage.querySelector('.stage-arrow.next').addEventListener('click', function () { show(current + 1, 'right'); schedule(); });
-  if (pauseBtn) pauseBtn.addEventListener('click', function () { setStopped(!stopped); });
-  stage.addEventListener('mouseenter', function () { hovering = true; schedule(); });
-  stage.addEventListener('mouseleave', function () { hovering = false; schedule(); });
-  stage.addEventListener('focusin', function () { hovering = true; schedule(); });
-  stage.addEventListener('focusout', function () { hovering = false; schedule(); });
-  stage.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') { show(current - 1, 'left'); schedule(); }
-    if (e.key === 'ArrowRight') { show(current + 1, 'right'); schedule(); }
+  function auto() { clearInterval(timer); if (!REDUCED) timer = setInterval(function () { show(n + 1); }, 6000); }
+  card.querySelectorAll('[data-now]').forEach(function (b) {
+    b.addEventListener('click', function () { show(n + Number(b.getAttribute('data-now'))); auto(); });
   });
-  document.addEventListener('visibilitychange', schedule);
-  var x0 = null;
-  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (x0 === null) return;
-    var dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40) { show(current + (dx < 0 ? 1 : -1), dx < 0 ? 'right' : 'left'); schedule(); }
+  card.addEventListener('mouseenter', function () { clearInterval(timer); });
+  card.addEventListener('mouseleave', auto);
+  auto();
+})();
+
+// Home: the arrows beside "Latest updates" scroll the row of cards.
+(function () {
+  var row = document.querySelector('.ucard-row');
+  if (!row) return;
+  document.querySelectorAll('[data-row]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var card = row.querySelector('.ucard');
+      var step = card ? card.getBoundingClientRect().width + 16 : 300;
+      row.scrollBy({ left: Number(b.getAttribute('data-row')) * step, behavior: REDUCED ? 'auto' : 'smooth' });
+    });
   });
-  setStopped(stopped);
 })();
 
 // Sections fade up as they come into view.
@@ -157,85 +171,33 @@ var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: r
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
-      // A row that scrolls sideways (phones) shows all its tiles together.
-      var group = en.target.parentElement && en.target.parentElement.classList.contains('release-row')
-        ? en.target.parentElement.children : [en.target];
+      // A row that scrolls sideways shows all its cards together.
+      var parent = en.target.parentElement;
+      var group = parent && parent.classList.contains('ucard-row') ? parent.children : [en.target];
       for (var k = 0; k < group.length; k++) { group[k].classList.add('in'); io.unobserve(group[k]); }
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
   for (var j = 0; j < items.length; j++) io.observe(items[j]);
 })();
 
-// Game tiles: tilt toward the pointer; on the home page the background glow takes the tile's colour.
+// Games page: filter by theme and status, and search by name.
 (function () {
-  var tiles = document.querySelectorAll('.tile');
-  var releases = document.querySelector('.releases');
-  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  for (var i = 0; i < tiles.length; i++) {
-    (function (t) {
-      function glow() { if (releases && releases.contains(t)) releases.style.setProperty('--glow', t.style.getPropertyValue('--glow')); }
-      t.addEventListener('mouseenter', glow);
-      t.addEventListener('focus', glow);
-      if (!fine || REDUCED) return;
-      t.addEventListener('mousemove', function (e) {
-        var r = t.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-        t.style.setProperty('--ry', (px * 10).toFixed(2) + 'deg');
-        t.style.setProperty('--rx', (-py * 10).toFixed(2) + 'deg');
-      });
-      t.addEventListener('mouseleave', function () { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
-    })(tiles[i]);
-  }
-})();
-
-// Home: "More than games" tabs (arrow keys move between tabs).
-(function () {
-  var list = document.querySelector('.tabs[role="tablist"]');
-  if (!list) return;
-  var tabs = list.querySelectorAll('[role="tab"]');
-  function select(n, focus) {
-    for (var i = 0; i < tabs.length; i++) {
-      var on = i === n;
-      tabs[i].setAttribute('aria-selected', String(on));
-      tabs[i].tabIndex = on ? 0 : -1;
-      document.getElementById(tabs[i].getAttribute('aria-controls')).hidden = !on;
-    }
-    if (focus) tabs[n].focus();
-  }
-  for (var i = 0; i < tabs.length; i++) {
-    (function (n) {
-      tabs[n].addEventListener('click', function () { select(n); });
-      tabs[n].addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') select((n + 1) % tabs.length, true);
-        if (e.key === 'ArrowLeft') select((n - 1 + tabs.length) % tabs.length, true);
-      });
-    })(i);
-  }
-})();
-
-// Games page: find a game by name, and sort the list.
-(function () {
-  var grid = document.querySelector('.lobby .lobby-grid');
-  var find = document.getElementById('find-game');
-  var sort = document.getElementById('sort-games');
-  if (!grid || !find || !sort) return;
-  var empty = document.querySelector('.lobby-empty');
-  var items = Array.prototype.slice.call(grid.children);
+  var theme = document.getElementById('f-theme'), status = document.getElementById('f-status'), search = document.getElementById('f-search');
+  var grid = document.querySelector('.card-grid.lobby');
+  if (!grid || !theme || !status || !search) return;
+  var empty = document.querySelector('.empty');
+  var cards = grid.querySelectorAll('.gcard');
   function apply() {
-    var q = find.value.trim().toLowerCase(), shown = 0;
-    var by = sort.value;
-    items.slice().sort(function (a, b) {
-      if (by === 'name') return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
-      if (by === 'demo' && a.getAttribute('data-demo') !== b.getAttribute('data-demo')) return b.getAttribute('data-demo') - a.getAttribute('data-demo');
-      return a.getAttribute('data-order') - b.getAttribute('data-order');
-    }).forEach(function (el) {
-      var match = !q || el.getAttribute('data-name').indexOf(q) !== -1;
-      el.hidden = !match;
-      if (match) { shown++; el.classList.add('in'); }
-      grid.appendChild(el);
-    });
+    var t = theme.value, s = status.value, q = search.value.trim().toLowerCase(), shown = 0, filtering = !!(t || s || q);
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var ok = (!t || c.getAttribute('data-theme') === t) && (!s || c.getAttribute('data-status') === s) && (!q || c.getAttribute('data-name').indexOf(q) !== -1);
+      c.hidden = !ok;
+      c.classList.toggle('big', i === 0 && !filtering);
+      if (ok) { shown++; c.classList.add('in'); }
+    }
     if (empty) empty.hidden = shown > 0;
   }
-  find.addEventListener('input', apply);
-  sort.addEventListener('change', apply);
+  [theme, status].forEach(function (el) { el.addEventListener('change', apply); });
+  search.addEventListener('input', apply);
 })();
