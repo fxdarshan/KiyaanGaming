@@ -5,149 +5,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Games | Kiyaan Gaming (draft preview)</title>
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('kg-loaded'))d.classList.add('quick')}catch(e){}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1d0eefbc">
+<link rel="stylesheet" href="styles.css?v=fe8beeaf">
 <link rel="icon" type="image/png" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
-<body class="games-page">
+<body>
+<div class="loader" aria-hidden="true">
+<img class="loader-logo" src="media/brand/kiyaan-gaming-logo-320.webp" alt="" width="160" height="168">
+<div class="loader-bar"><span class="loader-fill"></span><span class="loader-text">Loading…</span><span class="loader-pct">0%</span></div>
+</div>
 <header class="site-header">
-<div class="header-bar">
-<a class="brand" href="index.html"><img src="media/brand/kiyaan-gaming-logo-160.webp" srcset="media/brand/kiyaan-gaming-logo-160.webp 1x, media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
-<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></button>
-<div class="menu" id="site-menu">
-<nav class="nav" aria-label="Main">
-<a href="games.html" aria-current="page">Games</a>
-<a href="studio.html">Studio</a>
-<a href="contact.html">Contact</a>
-</nav>
+<a class="brand" href="index.html"><img src="media/brand/kiyaan-gaming-logo-160.webp" srcset="media/brand/kiyaan-gaming-logo-160.webp 1x, media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="62" height="65"></a>
 <div class="header-actions">
-<a class="btn ghost small" href="contact.html">Get in touch</a>
-<a class="btn small" href="games/new-year-crackers.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play a demo</a>
+<a class="btn sm glass" href="games/new-year-crackers.html#demo"><span class="hide-xs">Play a demo</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></a>
+<button type="button" class="btn sm menu-btn" aria-expanded="false" aria-controls="site-menu"><span class="menu-label">Menu</span><span class="menu-x" aria-hidden="true"></span></button>
 </div>
-</div>
+<div class="menu-panel" id="site-menu" hidden>
+<p class="menu-title">Navigation</p>
+<nav class="menu-links" aria-label="Main">
+<a href="games.html" aria-current="page">Games<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="features.html">Features<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="studio.html">Studio<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="partners.html">For partners<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="updates.html">Updates<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html">Contact us<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+</nav>
+<div class="menu-foot"><a href="mailto:info@kiyaangaming.com"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>info@kiyaangaming.com</a><a href="privacy.html">Privacy Policy</a></div>
 </div>
 </header>
 <main>
-<h1 class="sr-only">Games</h1>
-<section class="stage" aria-roledescription="carousel" aria-label="Featured games" data-interval="10000">
-<div class="stage-slides">
-<div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4: New Year Crackers">
-<img src="media/new-year-crackers/banner-title.webp" srcset="media/new-year-crackers/banner-title-1200.webp 1200w, media/new-year-crackers/banner-title.webp 2400w" sizes="100vw" alt="New Year Crackers. Booming Wins. Year of the Pig." width="2400" height="1029" fetchpriority="high">
-<h2 class="sr-only">New Year Crackers</h2>
-<div class="slide-action"><a class="btn big" href="games/new-year-crackers.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play demo</a></div>
-</div>
-<div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4: The Lost Gold Train">
-<img src="media/lost-gold-train/banner-title.webp" srcset="media/lost-gold-train/banner-title-1200.webp 1200w, media/lost-gold-train/banner-title.webp 2400w" sizes="100vw" alt="The Lost Gold Train. All Aboard. Rob the Gold Train." width="2400" height="1029" loading="lazy">
-<h2 class="sr-only">The Lost Gold Train</h2>
-<div class="slide-action"><a class="btn big" href="games/lost-gold-train.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play demo</a></div>
-</div>
-<div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4: X-mas Dolls">
-<img src="media/x-mas-dolls/banner-title.webp" srcset="media/x-mas-dolls/banner-title-1200.webp 1200w, media/x-mas-dolls/banner-title.webp 2400w" sizes="100vw" alt="X-mas Dolls. Festive Wins. Dolls That Upgrade." width="2400" height="1029" loading="lazy">
-<h2 class="sr-only">X-mas Dolls</h2>
-<div class="slide-action"><a class="btn big" href="games/x-mas-dolls.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play demo</a></div>
-</div>
-<div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4: 3 Riches Pharaohs">
-<img src="media/3-riches-pharaohs/banner-title.webp" srcset="media/3-riches-pharaohs/banner-title-1200.webp 1200w, media/3-riches-pharaohs/banner-title.webp 2400w" sizes="100vw" alt="3 Riches Pharaohs. Three Pharaohs. Four Jackpots." width="2400" height="1029" loading="lazy">
-<h2 class="sr-only">3 Riches Pharaohs</h2>
-<div class="slide-action"><a class="btn big" href="games/3-riches-pharaohs.html">View game</a></div>
-</div>
-</div>
-<button type="button" class="stage-arrow prev" aria-label="Previous game"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button type="button" class="stage-arrow next" aria-label="Next game"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-<div class="stage-nav">
-<button type="button" class="dot" aria-label="Show New Year Crackers" aria-current="true"></button>
-<button type="button" class="dot" aria-label="Show The Lost Gold Train"></button>
-<button type="button" class="dot" aria-label="Show X-mas Dolls"></button>
-<button type="button" class="dot" aria-label="Show 3 Riches Pharaohs"></button>
-<button type="button" class="stage-pause" aria-label="Pause slideshow"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8"/></svg></button>
+<section class="page-top wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Games</span></nav>
+<h1>Games at <span class="grad">Kiyaan</span></h1>
+<p class="lede">Original slot games from our studio, each one available for licensing or acquisition. Play the demos in your browser, or explore the art behind each game.</p>
+<div class="filters">
+<label class="select"><span class="sr-only">Theme</span><select id="f-theme"><option value="">All themes</option><option>Ancient Egypt</option><option>Chinese New Year</option><option>Christmas</option><option>Wild West</option><option>Concept</option></select></label>
+<label class="select"><span class="sr-only">Status</span><select id="f-status"><option value="">All games</option><option>Playable demo</option><option>In development</option><option>Concept</option></select></label>
+<label class="find"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr-only">Search games</span><input type="search" id="f-search" placeholder="Search games" autocomplete="off"></label>
 </div>
 </section>
-
-<section class="lobby wrap" aria-label="All games">
-<div class="lobby-bar reveal">
-<label class="find"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr-only">Find a game</span><input type="search" id="find-game" placeholder="Find a game" autocomplete="off"></label>
-<label class="sort"><span class="sr-only">Sort games</span><select id="sort-games">
-<option value="order">Newest</option>
-<option value="name">A to Z</option>
-<option value="demo">Playable demos first</option>
-</select></label>
+<section class="wrap sec-tight">
+<div class="card-grid lobby">
+<article class="gcard big reveal" style="--i:0" data-name="new year crackers" data-theme="Chinese New Year" data-status="Playable demo">
+<a class="gcard-art" href="games/new-year-crackers.html" tabindex="-1" aria-hidden="true"><span class="badge live">Playable demo</span><img src="media/new-year-crackers/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/new-year-crackers.html">New Year Crackers</a></h3><span class="size">5×3</span></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Chinese New Year</span></div>
+<div class="gcard-actions"><a class="btn sm" href="games/new-year-crackers.html#demo">Play demo<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></a><a class="btn sm line" href="games/new-year-crackers.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
 </div>
-<div class="lobby-grid">
-<a class="upcoming reveal" href="games/3-riches-pharaohs.html" style="--glow:hsl(15 85% 48%)" data-name="3 riches pharaohs" data-order="1" data-demo="0">
-<span class="ribbon soon">In development</span>
-<img src="media/3-riches-pharaohs/banner-title-1200.webp" alt="3 Riches Pharaohs" width="1200" height="515" loading="lazy">
-<span class="upcoming-text"><strong>3 Riches Pharaohs</strong><span>Three pharaohs stand over the reels, each with its own power: Expand, Multi and Collect. Gold coins feed a bonus round with four jackpots.</span></span>
-<span class="btn">Find out more</span>
-</a>
-<a class="tile reveal" href="games/new-year-crackers.html#demo" style="--glow:hsl(0 85% 48%);--i:0" data-name="new year crackers" data-order="0" data-demo="1">
-<span class="ribbon live">Playable demo</span>
-<span class="tile-art"><img src="media/new-year-crackers/tile.webp" alt="New Year Crackers" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">New Year Crackers</span><span class="tile-action">Play demo</span></span>
-</a>
-<a class="tile reveal" href="games/lost-gold-train.html#demo" style="--glow:hsl(0 85% 48%);--i:1" data-name="the lost gold train" data-order="2" data-demo="1">
-<span class="ribbon live">Playable demo</span>
-<span class="tile-art"><img src="media/lost-gold-train/tile.webp" alt="The Lost Gold Train" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">The Lost Gold Train</span><span class="tile-action">Play demo</span></span>
-</a>
-<a class="tile reveal" href="games/x-mas-dolls.html#demo" style="--glow:hsl(210 85% 48%);--i:2" data-name="x-mas dolls" data-order="3" data-demo="1">
-<span class="ribbon live">Playable demo</span>
-<span class="tile-art"><img src="media/x-mas-dolls/tile.webp" alt="X-mas Dolls" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">X-mas Dolls</span><span class="tile-action">Play demo</span></span>
-</a>
-<a class="tile reveal" href="games/lion-dance-fortune.html" style="--glow:hsl(270 85% 48%);--i:3" data-name="lion dance fortune" data-order="4" data-demo="0">
-<span class="ribbon">Concept</span>
-<span class="tile-art"><img src="media/lion-dance-fortune/tile.webp" alt="Lion Dance Fortune (placeholder game)" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Lion Dance Fortune</span><span class="tile-action">View game</span></span>
-</a>
-<a class="tile reveal" href="games/thunder-drums.html" style="--glow:hsl(180 85% 48%);--i:4" data-name="thunder drums" data-order="5" data-demo="0">
-<span class="ribbon">Concept</span>
-<span class="tile-art"><img src="media/thunder-drums/tile.webp" alt="Thunder Drums (placeholder game)" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Thunder Drums</span><span class="tile-action">View game</span></span>
-</a>
-<a class="tile reveal" href="games/golden-ingots.html" style="--glow:hsl(120 85% 48%);--i:5" data-name="golden ingots" data-order="6" data-demo="0">
-<span class="ribbon">Concept</span>
-<span class="tile-art"><img src="media/golden-ingots/tile.webp" alt="Golden Ingots (placeholder game)" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Golden Ingots</span><span class="tile-action">View game</span></span>
-</a>
-<a class="tile reveal" href="games/lucky-coins.html" style="--glow:hsl(15 85% 48%);--i:0" data-name="lucky coins" data-order="7" data-demo="0">
-<span class="ribbon">Concept</span>
-<span class="tile-art"><img src="media/lucky-coins/tile.webp" alt="Lucky Coins (placeholder game)" width="600" height="800" loading="lazy"></span>
-<span class="tile-hover" aria-hidden="true"><span class="tile-play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></span><span class="tile-name">Lucky Coins</span><span class="tile-action">View game</span></span>
-</a>
+</article>
+<article class="gcard reveal" style="--i:1" data-name="3 riches pharaohs" data-theme="Ancient Egypt" data-status="In development">
+<a class="gcard-art" href="games/3-riches-pharaohs.html" tabindex="-1" aria-hidden="true"><span class="badge">In development</span><img src="media/3-riches-pharaohs/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/3-riches-pharaohs.html">3 Riches Pharaohs</a></h3><span class="size">5×3</span></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Ancient Egypt</span></div>
+<div class="gcard-actions"><a class="btn sm" href="contact.html?game=3-riches-pharaohs">Enquire</a><a class="btn sm line" href="games/3-riches-pharaohs.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
 </div>
-<p class="lobby-empty" hidden>No games match that search.</p>
-</section>
-
-<section class="cta wrap reveal">
-<div class="cta-box">
-<div>
-<h2>Interested in a game, or a production partner?</h2>
-<p>We reply to every enquiry.</p>
+</article>
+<article class="gcard reveal" style="--i:2" data-name="the lost gold train" data-theme="Wild West" data-status="Playable demo">
+<a class="gcard-art" href="games/lost-gold-train.html" tabindex="-1" aria-hidden="true"><span class="badge live">Playable demo</span><img src="media/lost-gold-train/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/lost-gold-train.html">The Lost Gold Train</a></h3><span class="size">5×3</span></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Wild West</span></div>
+<div class="gcard-actions"><a class="btn sm" href="games/lost-gold-train.html#demo">Play demo<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></a><a class="btn sm line" href="games/lost-gold-train.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
 </div>
-<a class="btn" href="contact.html">Get in touch</a>
+</article>
+<article class="gcard reveal" style="--i:3" data-name="x-mas dolls" data-theme="Christmas" data-status="Playable demo">
+<a class="gcard-art" href="games/x-mas-dolls.html" tabindex="-1" aria-hidden="true"><span class="badge live">Playable demo</span><img src="media/x-mas-dolls/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/x-mas-dolls.html">X-mas Dolls</a></h3><span class="size">5×3</span></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Christmas</span></div>
+<div class="gcard-actions"><a class="btn sm" href="games/x-mas-dolls.html#demo">Play demo<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></a><a class="btn sm line" href="games/x-mas-dolls.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
 </div>
+</article>
+<article class="gcard reveal" style="--i:0" data-name="lion dance fortune" data-theme="Concept" data-status="Concept">
+<a class="gcard-art" href="games/lion-dance-fortune.html" tabindex="-1" aria-hidden="true"><span class="badge">Concept</span><img src="media/lion-dance-fortune/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/lion-dance-fortune.html">Lion Dance Fortune</a></h3></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Concept</span></div>
+<div class="gcard-actions"><a class="btn sm" href="contact.html?game=lion-dance-fortune">Enquire</a><a class="btn sm line" href="games/lion-dance-fortune.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
+</div>
+</article>
+<article class="gcard reveal" style="--i:1" data-name="thunder drums" data-theme="Concept" data-status="Concept">
+<a class="gcard-art" href="games/thunder-drums.html" tabindex="-1" aria-hidden="true"><span class="badge">Concept</span><img src="media/thunder-drums/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/thunder-drums.html">Thunder Drums</a></h3></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Concept</span></div>
+<div class="gcard-actions"><a class="btn sm" href="contact.html?game=thunder-drums">Enquire</a><a class="btn sm line" href="games/thunder-drums.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
+</div>
+</article>
+<article class="gcard reveal" style="--i:2" data-name="golden ingots" data-theme="Concept" data-status="Concept">
+<a class="gcard-art" href="games/golden-ingots.html" tabindex="-1" aria-hidden="true"><span class="badge">Concept</span><img src="media/golden-ingots/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/golden-ingots.html">Golden Ingots</a></h3></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Concept</span></div>
+<div class="gcard-actions"><a class="btn sm" href="contact.html?game=golden-ingots">Enquire</a><a class="btn sm line" href="games/golden-ingots.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
+</div>
+</article>
+<article class="gcard reveal" style="--i:3" data-name="lucky coins" data-theme="Concept" data-status="Concept">
+<a class="gcard-art" href="games/lucky-coins.html" tabindex="-1" aria-hidden="true"><span class="badge">Concept</span><img src="media/lucky-coins/tile.webp" alt="" width="600" height="800" loading="lazy"></a>
+<div class="gcard-body">
+<div class="gcard-top"><h3><a href="games/lucky-coins.html">Lucky Coins</a></h3></div>
+<div class="gcard-meta"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM9 5v14M15 5v14"/></svg>Video slot</span><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg>Concept</span></div>
+<div class="gcard-actions"><a class="btn sm" href="contact.html?game=lucky-coins">Enquire</a><a class="btn sm line" href="games/lucky-coins.html">Explore<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a></div>
+</div>
+</article>
+</div>
+<p class="empty" hidden>No games match. Try another theme or search.</p>
 </section>
 </main>
 <footer class="site-footer">
-<div class="wrap">
-<div class="about">
+<div class="wrap footer-grid">
+<div class="footer-brand">
 <img class="footer-logo" src="media/brand/kiyaan-gaming-logo-320.webp" alt="Kiyaan Gaming" width="99" height="104" loading="lazy">
-<p>Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
-<p>Draft preview. Game titles, artwork and some text are placeholders.</p>
-<p>© 2026 Kiyaan Gaming. All rights reserved.</p>
+<p class="footer-claim"><span class="grad">Original slot games,</span><br>art and animation</p>
+<p class="small">Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
 </div>
-<nav class="footer-nav" aria-label="Footer">
-<a href="games.html">Games</a>
-<a href="studio.html">Studio</a>
-<a href="contact.html">Contact</a>
-<a href="privacy.html">Privacy Policy</a>
+<div>
+<p class="footer-title">Navigation</p>
+<nav class="footer-links" aria-label="Footer">
+<a href="games.html">Games<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="features.html">Features<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="studio.html">Studio<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="partners.html">For partners<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="updates.html">Updates<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html">Contact us<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
 </nav>
 </div>
+<div>
+<p class="footer-title">Contact</p>
+<div class="footer-links one">
+<a href="mailto:info@kiyaangaming.com">info@kiyaangaming.com<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html">Send an enquiry<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+</div>
+</div>
+</div>
+<div class="wrap footer-base">
+<p>© 2026 Kiyaan Gaming. All rights reserved. Draft preview: game titles, artwork and some text are placeholders.</p>
+<a href="privacy.html">Privacy Policy</a>
+</div>
 </footer>
-<script src="site.js?v=267da03b"></script>
+<script src="site.js?v=5716378e"></script>
 </body>
 </html>

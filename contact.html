@@ -5,54 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Contact | Kiyaan Gaming (draft preview)</title>
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('kg-loaded'))d.classList.add('quick')}catch(e){}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1d0eefbc">
+<link rel="stylesheet" href="styles.css?v=fe8beeaf">
 <link rel="icon" type="image/png" href="favicon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+<img class="loader-logo" src="media/brand/kiyaan-gaming-logo-320.webp" alt="" width="160" height="168">
+<div class="loader-bar"><span class="loader-fill"></span><span class="loader-text">Loading…</span><span class="loader-pct">0%</span></div>
+</div>
 <header class="site-header">
-<div class="header-bar">
-<a class="brand" href="index.html"><img src="media/brand/kiyaan-gaming-logo-160.webp" srcset="media/brand/kiyaan-gaming-logo-160.webp 1x, media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="74" height="78"></a>
-<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span></button>
-<div class="menu" id="site-menu">
-<nav class="nav" aria-label="Main">
-<a href="games.html">Games</a>
-<a href="studio.html">Studio</a>
-<a href="contact.html" aria-current="page">Contact</a>
-</nav>
+<a class="brand" href="index.html"><img src="media/brand/kiyaan-gaming-logo-160.webp" srcset="media/brand/kiyaan-gaming-logo-160.webp 1x, media/brand/kiyaan-gaming-logo-320.webp 2x" alt="Kiyaan Gaming home" width="62" height="65"></a>
 <div class="header-actions">
-<a class="btn ghost small" href="contact.html">Get in touch</a>
-<a class="btn small" href="games/new-year-crackers.html#demo"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg>Play a demo</a>
+<a class="btn sm glass" href="games/new-year-crackers.html#demo"><span class="hide-xs">Play a demo</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 1.2v11.6L12.4 7z"/></svg></a>
+<button type="button" class="btn sm menu-btn" aria-expanded="false" aria-controls="site-menu"><span class="menu-label">Menu</span><span class="menu-x" aria-hidden="true"></span></button>
 </div>
-</div>
+<div class="menu-panel" id="site-menu" hidden>
+<p class="menu-title">Navigation</p>
+<nav class="menu-links" aria-label="Main">
+<a href="games.html">Games<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="features.html">Features<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="studio.html">Studio<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="partners.html">For partners<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="updates.html">Updates<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html" aria-current="page">Contact us<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+</nav>
+<div class="menu-foot"><a href="mailto:info@kiyaangaming.com"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>info@kiyaangaming.com</a><a href="privacy.html">Privacy Policy</a></div>
 </div>
 </header>
 <main>
-<section class="page-head wrap">
-<h1>Get in touch</h1>
-<p class="lede">Tell us about your project, or ask about one of our games. We reply to every enquiry.</p>
-</section>
-
-<section class="wrap">
-<div class="contact-grid">
-<form id="enquiry-form" novalidate>
-<div class="row">
-<div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-<div class="field"><label for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization"></div>
+<section class="wrap contact-page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span>Contact us</span></nav>
+<div class="contact-box glass">
+<div class="contact-copy">
+<h1><span class="grad">Good games</span> start with the right brief.</h1>
+<p class="lede">Which game caught your eye? What does your next project need? Tell us, and we will get into the details.</p>
+<p class="fit-line">Let's find the right fit.</p>
+<div class="contact-info">
+<p class="small">Write to the studio</p>
+<a href="mailto:info@kiyaangaming.com"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>info@kiyaangaming.com</a>
+<p class="small">Studio</p>
+<p><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Kiyaan Gaming Studio Team, [City], India</p>
 </div>
-<div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-<div class="row">
-<div class="field"><label for="interest">I am interested in</label>
+</div>
+<form id="enquiry-form" class="contact-form" novalidate>
+<div class="field"><label for="interest">What's your next move?</label>
 <select id="interest" name="interest">
+<option value="game">License or buy one of your games</option>
 <option value="production">Art and animation production</option>
-<option value="game">Licensing or buying a game</option>
 <option value="partnership">Partnership or investment</option>
 <option value="other">Something else</option>
 </select></div>
+<div class="row">
+<div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required placeholder="Your name"></div>
+<div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+</div>
+<div class="row">
+<div class="field"><label for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization" placeholder="Company name"></div>
 <div class="field"><label for="game">Game (optional)</label>
 <select id="game" name="game">
 <option value="">No specific game</option>
@@ -66,33 +79,44 @@
 <option value="lucky-coins">Lucky Coins</option>
 </select></div>
 </div>
-<div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
-<button class="btn" type="submit">Send enquiry</button>
+<div class="field"><label for="message">A little context</label><textarea id="message" name="message" required placeholder="What are you looking for?"></textarea></div>
+<button class="btn wide" type="submit">Send enquiry<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></button>
 <p class="form-status" id="form-status" role="status" tabindex="-1" hidden>This is a draft preview, so the form is not connected yet and nothing was sent. Please email <a href="mailto:info@kiyaangaming.com">info@kiyaangaming.com</a> instead.</p>
 </form>
-<aside>
-<div><h2>Email</h2><p><a href="mailto:info@kiyaangaming.com">info@kiyaangaming.com</a></p></div>
-<div><h2>Studio</h2><p>Kiyaan Gaming Studio Team<br>[City], India</p></div>
-</aside>
 </div>
 </section>
 </main>
 <footer class="site-footer">
-<div class="wrap">
-<div class="about">
+<div class="wrap footer-grid">
+<div class="footer-brand">
 <img class="footer-logo" src="media/brand/kiyaan-gaming-logo-320.webp" alt="Kiyaan Gaming" width="99" height="104" loading="lazy">
-<p>Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
-<p>Draft preview. Game titles, artwork and some text are placeholders.</p>
-<p>© 2026 Kiyaan Gaming. All rights reserved.</p>
+<p class="footer-claim"><span class="grad">Original slot games,</span><br>art and animation</p>
+<p class="small">Kiyaan Gaming creates slot games, art and animation. We do not operate gambling services.</p>
 </div>
-<nav class="footer-nav" aria-label="Footer">
-<a href="games.html">Games</a>
-<a href="studio.html">Studio</a>
-<a href="contact.html">Contact</a>
-<a href="privacy.html">Privacy Policy</a>
+<div>
+<p class="footer-title">Navigation</p>
+<nav class="footer-links" aria-label="Footer">
+<a href="games.html">Games<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="features.html">Features<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="studio.html">Studio<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="partners.html">For partners<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="updates.html">Updates<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html">Contact us<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
 </nav>
 </div>
+<div>
+<p class="footer-title">Contact</p>
+<div class="footer-links one">
+<a href="mailto:info@kiyaangaming.com">info@kiyaangaming.com<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+<a href="contact.html">Send an enquiry<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg></a>
+</div>
+</div>
+</div>
+<div class="wrap footer-base">
+<p>© 2026 Kiyaan Gaming. All rights reserved. Draft preview: game titles, artwork and some text are placeholders.</p>
+<a href="privacy.html">Privacy Policy</a>
+</div>
 </footer>
-<script src="site.js?v=267da03b"></script>
+<script src="site.js?v=5716378e"></script>
 </body>
 </html>
